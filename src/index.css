@@ -2,95 +2,626 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
+/* 🪙 LUCY - Personal Finance Adventure App
+   Design System with 20+ Themes
+   All colors MUST be HSL
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* === CLASSIC LUCY THEME (Default) === */
+    --background: 220 25% 97%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Golden coin primary */
+    --primary: 43 96% 56%;
+    --primary-foreground: 222 47% 11%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Soft purple secondary */
+    --secondary: 262 83% 58%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 262 83% 58%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* Success - Savings green */
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
 
-    --radius: 0.5rem;
+    /* Warning - Orange */
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
 
-    --sidebar-background: 0 0% 98%;
+    /* Info - Blue */
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 43 96% 56%;
 
-    --sidebar-primary: 240 5.9% 10%;
+    --radius: 1rem;
 
-    --sidebar-primary-foreground: 0 0% 98%;
+    /* Gamification colors */
+    --xp: 262 83% 58%;
+    --coins: 43 96% 56%;
+    --streak: 14 90% 55%;
+    --level: 217 91% 60%;
 
-    --sidebar-accent: 240 4.8% 95.9%;
+    /* Rarity colors */
+    --rarity-common: 220 9% 46%;
+    --rarity-uncommon: 142 71% 45%;
+    --rarity-rare: 217 91% 60%;
+    --rarity-epic: 270 91% 65%;
+    --rarity-legendary: 43 96% 56%;
 
-    --sidebar-accent-foreground: 240 5.9% 10%;
+    /* Gradient definitions */
+    --gradient-primary: linear-gradient(135deg, hsl(43 96% 56%), hsl(38 92% 50%));
+    --gradient-secondary: linear-gradient(135deg, hsl(262 83% 58%), hsl(270 91% 65%));
+    --gradient-success: linear-gradient(135deg, hsl(152 76% 40%), hsl(142 71% 45%));
+    --gradient-streak: linear-gradient(135deg, hsl(14 90% 55%), hsl(38 92% 50%));
 
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(220 9% 46% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(220 9% 46% / 0.1), 0 2px 4px -2px hsl(220 9% 46% / 0.1);
+    --shadow-lg: 0 10px 15px -3px hsl(220 9% 46% / 0.1), 0 4px 6px -4px hsl(220 9% 46% / 0.1);
+    --shadow-glow: 0 0 20px hsl(43 96% 56% / 0.3);
+
+    /* Sidebar */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 43 96% 56%;
+    --sidebar-primary-foreground: 222 47% 11%;
+    --sidebar-accent: 262 83% 58%;
+    --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 43 96% 56%;
+  }
 
-    --sidebar-ring: 217.2 91.2% 59.8%;
+  /* === MIDNIGHT DARK THEME === */
+  .theme-midnight-dark {
+    --background: 240 20% 8%;
+    --foreground: 210 40% 98%;
+
+    --card: 240 17% 12%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 240 17% 12%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 168 84% 42%;
+    --primary-foreground: 240 20% 8%;
+
+    --secondary: 270 60% 60%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 14% 18%;
+    --muted-foreground: 240 5% 65%;
+
+    --accent: 270 60% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 168 84% 42%;
+    --success-foreground: 240 20% 8%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 240 20% 8%;
+
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 240 14% 20%;
+    --input: 240 14% 20%;
+    --ring: 168 84% 42%;
+
+    --xp: 270 60% 60%;
+    --coins: 43 96% 56%;
+    --streak: 14 90% 55%;
+    --level: 168 84% 42%;
+
+    --sidebar-background: 240 17% 10%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 168 84% 42%;
+    --sidebar-primary-foreground: 240 20% 8%;
+    --sidebar-accent: 270 60% 60%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 240 14% 20%;
+    --sidebar-ring: 168 84% 42%;
+  }
+
+  /* === SAKURA SPRING THEME === */
+  .theme-sakura-spring {
+    --background: 350 50% 98%;
+    --foreground: 340 25% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 340 25% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 340 25% 15%;
+
+    --primary: 340 80% 70%;
+    --primary-foreground: 340 25% 15%;
+
+    --secondary: 330 70% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 350 30% 94%;
+    --muted-foreground: 340 15% 45%;
+
+    --accent: 330 70% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 340 25% 15%;
+
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 350 30% 88%;
+    --input: 350 30% 88%;
+    --ring: 340 80% 70%;
+
+    --xp: 330 70% 55%;
+    --coins: 43 96% 56%;
+    --streak: 14 90% 55%;
+    --level: 340 80% 70%;
+
+    --sidebar-background: 350 40% 97%;
+    --sidebar-foreground: 340 25% 15%;
+    --sidebar-primary: 340 80% 70%;
+    --sidebar-primary-foreground: 340 25% 15%;
+    --sidebar-accent: 330 70% 55%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 350 30% 88%;
+    --sidebar-ring: 340 80% 70%;
+  }
+
+  /* === OCEAN BREEZE THEME === */
+  .theme-ocean-breeze {
+    --background: 195 50% 97%;
+    --foreground: 200 80% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 200 80% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 80% 15%;
+
+    --primary: 187 85% 43%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 200 80% 45%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 195 30% 94%;
+    --muted-foreground: 200 20% 45%;
+
+    --accent: 200 80% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 200 80% 15%;
+
+    --info: 187 85% 43%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 195 30% 88%;
+    --input: 195 30% 88%;
+    --ring: 187 85% 43%;
+
+    --xp: 200 80% 45%;
+    --coins: 43 96% 56%;
+    --streak: 14 90% 55%;
+    --level: 187 85% 43%;
+
+    --sidebar-background: 195 40% 97%;
+    --sidebar-foreground: 200 80% 15%;
+    --sidebar-primary: 187 85% 43%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 200 80% 45%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 195 30% 88%;
+    --sidebar-ring: 187 85% 43%;
+  }
+
+  /* === SUNSET VIBES THEME === */
+  .theme-sunset-vibes {
+    --background: 30 50% 97%;
+    --foreground: 20 80% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 20 80% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 20 80% 15%;
+
+    --primary: 24 95% 53%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 330 80% 60%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 30 30% 94%;
+    --muted-foreground: 20 20% 45%;
+
+    --accent: 270 80% 65%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 20 80% 15%;
+
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 30 30% 88%;
+    --input: 30 30% 88%;
+    --ring: 24 95% 53%;
+
+    --xp: 270 80% 65%;
+    --coins: 43 96% 56%;
+    --streak: 24 95% 53%;
+    --level: 330 80% 60%;
+
+    --sidebar-background: 30 40% 97%;
+    --sidebar-foreground: 20 80% 15%;
+    --sidebar-primary: 24 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 330 80% 60%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 30 30% 88%;
+    --sidebar-ring: 24 95% 53%;
+  }
+
+  /* === CYBERPUNK NEON THEME === */
+  .theme-cyberpunk-neon {
+    --background: 260 25% 8%;
+    --foreground: 180 100% 90%;
+
+    --card: 260 20% 12%;
+    --card-foreground: 180 100% 90%;
+
+    --popover: 260 20% 12%;
+    --popover-foreground: 180 100% 90%;
+
+    --primary: 328 100% 54%;
+    --primary-foreground: 260 25% 8%;
+
+    --secondary: 180 100% 50%;
+    --secondary-foreground: 260 25% 8%;
+
+    --muted: 260 15% 18%;
+    --muted-foreground: 260 10% 60%;
+
+    --accent: 54 100% 60%;
+    --accent-foreground: 260 25% 8%;
+
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 120 100% 40%;
+    --success-foreground: 260 25% 8%;
+
+    --warning: 54 100% 60%;
+    --warning-foreground: 260 25% 8%;
+
+    --info: 180 100% 50%;
+    --info-foreground: 260 25% 8%;
+
+    --border: 260 15% 22%;
+    --input: 260 15% 22%;
+    --ring: 328 100% 54%;
+
+    --xp: 180 100% 50%;
+    --coins: 54 100% 60%;
+    --streak: 328 100% 54%;
+    --level: 270 100% 60%;
+
+    --sidebar-background: 260 20% 10%;
+    --sidebar-foreground: 180 100% 90%;
+    --sidebar-primary: 328 100% 54%;
+    --sidebar-primary-foreground: 260 25% 8%;
+    --sidebar-accent: 180 100% 50%;
+    --sidebar-accent-foreground: 260 25% 8%;
+    --sidebar-border: 260 15% 22%;
+    --sidebar-ring: 328 100% 54%;
+  }
+
+  /* === FOREST RETREAT THEME === */
+  .theme-forest-retreat {
+    --background: 100 30% 96%;
+    --foreground: 150 40% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 150 40% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 40% 15%;
+
+    --primary: 84 75% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 150 50% 30%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 100 20% 92%;
+    --muted-foreground: 100 10% 45%;
+
+    --accent: 150 50% 30%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 150 50% 30%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 150 40% 15%;
+
+    --info: 200 80% 50%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 100 20% 88%;
+    --input: 100 20% 88%;
+    --ring: 84 75% 45%;
+
+    --xp: 84 75% 45%;
+    --coins: 43 96% 56%;
+    --streak: 14 90% 55%;
+    --level: 150 50% 30%;
+
+    --sidebar-background: 100 25% 96%;
+    --sidebar-foreground: 150 40% 15%;
+    --sidebar-primary: 84 75% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 150 50% 30%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 100 20% 88%;
+    --sidebar-ring: 84 75% 45%;
+  }
+
+  /* === SPACE ODYSSEY THEME === */
+  .theme-space-odyssey {
+    --background: 240 40% 6%;
+    --foreground: 0 0% 98%;
+
+    --card: 240 35% 10%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 240 35% 10%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 270 80% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 200 100% 50%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 25% 15%;
+    --muted-foreground: 240 10% 60%;
+
+    --accent: 330 80% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 200 100% 50%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 240 25% 18%;
+    --input: 240 25% 18%;
+    --ring: 270 80% 65%;
+
+    --xp: 270 80% 65%;
+    --coins: 43 96% 56%;
+    --streak: 330 80% 60%;
+    --level: 200 100% 50%;
+
+    --sidebar-background: 240 35% 8%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 270 80% 65%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 200 100% 50%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 240 25% 18%;
+    --sidebar-ring: 270 80% 65%;
+  }
+
+  /* === RETRO ARCADE THEME === */
+  .theme-retro-arcade {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 95%;
+
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 0 85% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 217 90% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
+
+    --accent: 48 95% 50%;
+    --accent-foreground: 0 0% 5%;
+
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 120 80% 40%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 48 95% 50%;
+    --warning-foreground: 0 0% 5%;
+
+    --info: 217 90% 55%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 0 85% 55%;
+
+    --xp: 270 80% 60%;
+    --coins: 48 95% 50%;
+    --streak: 0 85% 55%;
+    --level: 217 90% 55%;
+
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 0 85% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 90% 55%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 0 85% 55%;
+  }
+
+  /* === GOLDEN HOUR THEME === */
+  .theme-golden-hour {
+    --background: 40 40% 96%;
+    --foreground: 25 50% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 25 50% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 25 50% 15%;
+
+    --primary: 38 92% 50%;
+    --primary-foreground: 25 50% 15%;
+
+    --secondary: 25 75% 35%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 40 30% 92%;
+    --muted-foreground: 25 20% 45%;
+
+    --accent: 25 75% 35%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 25 50% 15%;
+
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 40 30% 85%;
+    --input: 40 30% 85%;
+    --ring: 38 92% 50%;
+
+    --xp: 270 60% 55%;
+    --coins: 38 92% 50%;
+    --streak: 14 90% 55%;
+    --level: 25 75% 35%;
+
+    --sidebar-background: 40 35% 96%;
+    --sidebar-foreground: 25 50% 15%;
+    --sidebar-primary: 38 92% 50%;
+    --sidebar-primary-foreground: 25 50% 15%;
+    --sidebar-accent: 25 75% 35%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 40 30% 85%;
+    --sidebar-ring: 38 92% 50%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 240 20% 8%;
     --foreground: 210 40% 98%;
 
-    --card: 222.2 84% 4.9%;
+    --card: 240 17% 12%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222.2 84% 4.9%;
+    --popover: 240 17% 12%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 43 96% 56%;
+    --primary-foreground: 240 20% 8%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 262 83% 58%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 240 14% 18%;
+    --muted-foreground: 240 5% 65%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 262 83% 58%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 240 20% 8%;
+
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 240 14% 20%;
+    --input: 240 14% 20%;
+    --ring: 43 96% 56%;
+
+    --sidebar-background: 240 17% 10%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 43 96% 56%;
+    --sidebar-primary-foreground: 240 20% 8%;
+    --sidebar-accent: 262 83% 58%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 240 14% 20%;
+    --sidebar-ring: 43 96% 56%;
   }
 }
 
@@ -100,6 +631,189 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
+}
+
+@layer utilities {
+  /* Animation utilities */
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .animate-bounce-soft {
+    animation: bounce-soft 1s ease-in-out infinite;
+  }
+
+  .animate-shake {
+    animation: shake 0.5s ease-in-out;
+  }
+
+  .animate-coin-flip {
+    animation: coin-flip 0.6s ease-in-out;
+  }
+
+  .animate-level-up {
+    animation: level-up 1s ease-out;
+  }
+
+  .animate-confetti {
+    animation: confetti 1s ease-out forwards;
+  }
+
+  .animate-streak-fire {
+    animation: streak-fire 1.5s ease-in-out infinite;
+  }
+
+  .animate-xp-fly {
+    animation: xp-fly 0.8s ease-out forwards;
+  }
+
+  /* Gradient text */
+  .gradient-text-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-text-coins {
+    background: linear-gradient(135deg, hsl(var(--coins)), hsl(var(--warning)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Glass effect */
+  .glass {
+    background: hsl(var(--card) / 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Glow effects */
+  .glow-primary {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.4);
+  }
+
+  .glow-coins {
+    box-shadow: 0 0 20px hsl(var(--coins) / 0.4);
+  }
+
+  .glow-xp {
+    box-shadow: 0 0 20px hsl(var(--xp) / 0.4);
+  }
+
+  .glow-streak {
+    box-shadow: 0 0 20px hsl(var(--streak) / 0.4);
+  }
+}
+
+/* Keyframes */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    opacity: 1;
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.4);
+  }
+  50% { 
+    opacity: 0.8;
+    box-shadow: 0 0 40px hsl(var(--primary) / 0.6);
+  }
+}
+
+@keyframes bounce-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+@keyframes coin-flip {
+  0% { transform: rotateY(0deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(1.2); }
+  100% { transform: rotateY(360deg) scale(1); }
+}
+
+@keyframes level-up {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-200px) rotate(720deg); opacity: 0; }
+}
+
+@keyframes streak-fire {
+  0%, 100% { 
+    transform: scaleY(1);
+    filter: brightness(1);
+  }
+  50% { 
+    transform: scaleY(1.1);
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes xp-fly {
+  0% { 
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% { 
+    transform: translateY(-50px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Safe area insets for mobile */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-left {
+  padding-left: env(safe-area-inset-left);
+}
+
+.safe-right {
+  padding-right: env(safe-area-inset-right);
 }
