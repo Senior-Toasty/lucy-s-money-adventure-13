@@ -8,18 +8,21 @@ import { useBudgets } from "@/hooks/useBudgets";
 import { useGoals } from "@/hooks/useGoals";
 import { useCategories } from "@/hooks/useCategories";
 import { useAuth } from "@/hooks/useAuth";
+import { useDailyRewards } from "@/hooks/useDailyRewards";
+import { useAchievementChecker } from "@/hooks/useAchievementChecker";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StreakDisplay } from "@/components/gamification/StreakDisplay";
+import { CoinBalance } from "@/components/gamification/CoinBalance";
 import { 
-  Flame, 
-  Coins, 
   TrendingUp, 
   TrendingDown, 
   Target,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Gift
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getRandomMessage } from "@/lib/constants";
@@ -48,6 +51,8 @@ export default function Dashboard() {
   const { budgets, nearBudget, overBudget } = useBudgets();
   const { activeGoals } = useGoals();
   const { categories, initializeCategories } = useCategories();
+  const { canClaim } = useDailyRewards();
+  const { checkAndUnlockAchievements } = useAchievementChecker();
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -59,6 +64,13 @@ export default function Dashboard() {
   useEffect(() => {
     if (profile && categories.length === 0) {
       initializeCategories.mutate();
+    }
+  }, [profile, categories.length]);
+
+  // Check achievements on load and when data changes
+  useEffect(() => {
+    if (profile && transactions.length > 0) {
+      checkAndUnlockAchievements.mutate();
     }
   }, [profile, categories.length]);
 
@@ -140,18 +152,47 @@ export default function Dashboard() {
             </div>
           </div>
           
-          {/* Level & Coins */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1 bg-streak/10 text-streak px-2.5 py-1.5 rounded-full">
-              <Flame className="w-4 h-4" />
-              <span className="font-bold text-sm">{profile.current_streak}</span>
-            </div>
-            <div className="flex items-center gap-1 bg-coins/10 text-coins px-2.5 py-1.5 rounded-full">
-              <Coins className="w-4 h-4" />
-              <span className="font-bold text-sm">{profile.coins}</span>
-            </div>
+          {/* Streak & Coins */}
+          <div className="flex items-center gap-2">
+            <StreakDisplay
+              currentStreak={profile.current_streak}
+              longestStreak={profile.longest_streak}
+              compact
+              onClick={() => navigate("/rewards")}
+            />
+            <CoinBalance 
+              coins={profile.coins} 
+              compact 
+              onClick={() => navigate("/rewards")}
+            />
           </div>
         </motion.div>
+
+        {/* Daily Reward Banner */}
+        {canClaim && (
+          <motion.div 
+            variants={itemVariants}
+            onClick={() => navigate("/rewards")}
+            className="cursor-pointer"
+          >
+            <Card className="bg-gradient-to-r from-coins/20 to-yellow-500/20 border-coins/30 hover:border-coins/50 transition-colors">
+              <CardContent className="p-3 flex items-center gap-3">
+                <motion.div
+                  animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="w-10 h-10 rounded-xl bg-coins/20 flex items-center justify-center"
+                >
+                  <Gift className="w-5 h-5 text-coins" />
+                </motion.div>
+                <div className="flex-1">
+                  <p className="font-bold text-sm">Daily reward available!</p>
+                  <p className="text-xs text-muted-foreground">Tap to claim your streak bonus</p>
+                </div>
+                <Sparkles className="w-5 h-5 text-coins animate-pulse" />
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
 
         {/* Lucy's Message */}
         <motion.div 

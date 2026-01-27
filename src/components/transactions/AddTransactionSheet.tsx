@@ -7,10 +7,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { useTransactions, TransactionInput } from "@/hooks/useTransactions";
 import { useCategories } from "@/hooks/useCategories";
 import { useProfile } from "@/hooks/useProfile";
+import { useAchievementChecker } from "@/hooks/useAchievementChecker";
+import { usePowerups } from "@/hooks/usePowerups";
 import { XP_REWARDS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDownLeft, ArrowUpRight, Calendar, Tag, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Calendar, Tag, X, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 interface AddTransactionSheetProps {
@@ -29,6 +31,8 @@ export function AddTransactionSheet({ open, onOpenChange }: AddTransactionSheetP
   const { addTransaction } = useTransactions();
   const { categories } = useCategories();
   const { addXp, addCoins, profile } = useProfile();
+  const { checkAndUnlockAchievements, checkSpecialAchievement } = useAchievementChecker();
+  const { getXpMultiplier, isPowerupActive } = usePowerups();
 
   const handleSubmit = async () => {
     if (!amount || parseFloat(amount) <= 0) {
@@ -48,13 +52,41 @@ export function AddTransactionSheet({ open, onOpenChange }: AddTransactionSheetP
     try {
       await addTransaction.mutateAsync(input);
       
-      // Award XP
-      await addXp.mutateAsync(XP_REWARDS.TRANSACTION_LOGGED);
+      // Calculate XP with multiplier
+      const xpMultiplier = getXpMultiplier();
+      const baseXp = XP_REWARDS.TRANSACTION_LOGGED;
+      const earnedXp = Math.round(baseXp * xpMultiplier);
       
+      // Award XP
+      await addXp.mutateAsync(earnedXp);
+      
+      // Check for special achievements
+      const hour = new Date().getHours();
+      if (hour < 6) {
+        checkSpecialAchievement.mutate("early_bird");
+      } else if (hour >= 0 && hour < 5) {
+        checkSpecialAchievement.mutate("night_owl");
+      }
+      
+      // Check for big spender achievement
+      if (parseFloat(amount) >= 1000) {
+        checkSpecialAchievement.mutate("big_spender");
+      }
+      
+      // Check general achievements
+      setTimeout(() => {
+        checkAndUnlockAchievements.mutate();
+      }, 500);
+      
+      const hasBoost = xpMultiplier > 1;
       toast.success(
         <div className="flex items-center gap-2">
           <span>Transaction added!</span>
-          <span className="text-xp font-bold">+{XP_REWARDS.TRANSACTION_LOGGED} XP</span>
+          <span className="text-xp font-bold flex items-center gap-1">
+            {hasBoost && <Sparkles className="w-3 h-3" />}
+            +{earnedXp} XP
+            {hasBoost && <span className="text-xs text-muted-foreground">(2x)</span>}
+          </span>
         </div>
       );
 
