@@ -53,6 +53,7 @@ export const XP_REWARDS = {
   GOAL_COMPLETED: 500,
   BUDGET_CREATED: 25,
   FIRST_TRANSACTION: 50,
+  CHALLENGE_COMPLETED: 200,
 } as const;
 
 // === STREAK REWARDS ===
@@ -96,18 +97,38 @@ export const DEFAULT_CATEGORIES = [
   { name: "Other", icon: "📦", color: "#6b7280" },
 ] as const;
 
-// === THEMES ===
+// === THEMES (20+) ===
 export const THEMES = [
-  { id: "classic-lucy", name: "Classic Lucy", icon: "🪙", cost: 0, unlocked: true },
-  { id: "midnight-dark", name: "Midnight Dark", icon: "🌙", cost: 0, unlocked: true },
-  { id: "sakura-spring", name: "Sakura Spring", icon: "🌸", cost: 500, unlocked: false },
-  { id: "ocean-breeze", name: "Ocean Breeze", icon: "🌊", cost: 500, unlocked: false },
-  { id: "sunset-vibes", name: "Sunset Vibes", icon: "🌅", cost: 750, unlocked: false },
-  { id: "cyberpunk-neon", name: "Cyberpunk Neon", icon: "⚡", cost: 1000, unlocked: false },
-  { id: "forest-retreat", name: "Forest Retreat", icon: "🌲", cost: 500, unlocked: false },
-  { id: "space-odyssey", name: "Space Odyssey", icon: "🚀", cost: 1000, unlocked: false },
-  { id: "retro-arcade", name: "Retro Arcade", icon: "🕹️", cost: 750, unlocked: false },
-  { id: "golden-hour", name: "Golden Hour", icon: "✨", cost: 1500, unlocked: false },
+  // Free themes
+  { id: "classic-lucy", name: "Classic Lucy", icon: "🪙", cost: 0, unlocked: true, description: "The original warm and golden theme" },
+  { id: "midnight-dark", name: "Midnight Dark", icon: "🌙", cost: 0, unlocked: true, description: "Easy on the eyes, dark mode" },
+  
+  // Standard themes (500 coins)
+  { id: "sakura-spring", name: "Sakura Spring", icon: "🌸", cost: 500, unlocked: false, description: "Cherry blossom pink vibes" },
+  { id: "ocean-breeze", name: "Ocean Breeze", icon: "🌊", cost: 500, unlocked: false, description: "Cool ocean blues" },
+  { id: "forest-retreat", name: "Forest Retreat", icon: "🌲", cost: 500, unlocked: false, description: "Peaceful forest greens" },
+  { id: "lavender-dreams", name: "Lavender Dreams", icon: "💜", cost: 500, unlocked: false, description: "Soft purple serenity" },
+  { id: "mint-fresh", name: "Mint Fresh", icon: "🍃", cost: 500, unlocked: false, description: "Clean mint green" },
+  
+  // Premium themes (750 coins)
+  { id: "sunset-vibes", name: "Sunset Vibes", icon: "🌅", cost: 750, unlocked: false, description: "Warm sunset gradients" },
+  { id: "retro-arcade", name: "Retro Arcade", icon: "🕹️", cost: 750, unlocked: false, description: "80s arcade nostalgia" },
+  { id: "candy-pop", name: "Candy Pop", icon: "🍬", cost: 750, unlocked: false, description: "Sweet pastel colors" },
+  { id: "coffee-shop", name: "Coffee Shop", icon: "☕", cost: 750, unlocked: false, description: "Cozy brown tones" },
+  
+  // Legendary themes (1000+ coins)
+  { id: "cyberpunk-neon", name: "Cyberpunk Neon", icon: "⚡", cost: 1000, unlocked: false, description: "Futuristic neon glow" },
+  { id: "space-odyssey", name: "Space Odyssey", icon: "🚀", cost: 1000, unlocked: false, description: "Deep space purple" },
+  { id: "aurora-borealis", name: "Aurora Borealis", icon: "✨", cost: 1000, unlocked: false, description: "Northern lights magic" },
+  { id: "royal-gold", name: "Royal Gold", icon: "👑", cost: 1000, unlocked: false, description: "Luxurious gold accents" },
+  { id: "golden-hour", name: "Golden Hour", icon: "🌤️", cost: 1500, unlocked: false, description: "Warm golden light" },
+  
+  // Seasonal themes (special)
+  { id: "winter-wonderland", name: "Winter Wonderland", icon: "❄️", cost: 1500, unlocked: false, description: "Frosty winter blues" },
+  { id: "autumn-harvest", name: "Autumn Harvest", icon: "🍂", cost: 1500, unlocked: false, description: "Warm fall colors" },
+  { id: "tropical-paradise", name: "Tropical Paradise", icon: "🌴", cost: 1500, unlocked: false, description: "Vibrant tropical vibes" },
+  { id: "cherry-blossom-night", name: "Cherry Blossom Night", icon: "🌃", cost: 2000, unlocked: false, description: "Dark sakura aesthetic" },
+  { id: "galaxy-dream", name: "Galaxy Dream", icon: "🌌", cost: 2000, unlocked: false, description: "Cosmic galaxy colors" },
 ] as const;
 
 // === CURRENCIES ===
@@ -124,6 +145,9 @@ export const CURRENCIES = [
   { code: "CNY", symbol: "¥", name: "Chinese Yuan" },
   { code: "BRL", symbol: "R$", name: "Brazilian Real" },
   { code: "MXN", symbol: "$", name: "Mexican Peso" },
+  { code: "KRW", symbol: "₩", name: "South Korean Won" },
+  { code: "SGD", symbol: "S$", name: "Singapore Dollar" },
+  { code: "NZD", symbol: "NZ$", name: "New Zealand Dollar" },
 ] as const;
 
 // === LUCY EXPRESSIONS ===
@@ -138,9 +162,28 @@ export const LUCY_EXPRESSIONS = {
   proud: "😌",
   winking: "😉",
   neutral: "🙂",
+  determined: "💪",
+  money: "🤑",
+  love: "😍",
+  cool: "😎",
+  sad: "😢",
 } as const;
 
 export type LucyExpression = keyof typeof LUCY_EXPRESSIONS;
+
+// === LUCY OUTFIT COLORS (Theme-reactive) ===
+export const LUCY_OUTFITS = {
+  "classic-lucy": { hoodie: "#f59e0b", accent: "#8b5cf6" },
+  "midnight-dark": { hoodie: "#14b8a6", accent: "#a855f7" },
+  "sakura-spring": { hoodie: "#ec4899", accent: "#f472b6" },
+  "ocean-breeze": { hoodie: "#0ea5e9", accent: "#06b6d4" },
+  "forest-retreat": { hoodie: "#22c55e", accent: "#16a34a" },
+  "cyberpunk-neon": { hoodie: "#ec4899", accent: "#06b6d4" },
+  "space-odyssey": { hoodie: "#8b5cf6", accent: "#3b82f6" },
+  "sunset-vibes": { hoodie: "#f97316", accent: "#ec4899" },
+  "retro-arcade": { hoodie: "#ef4444", accent: "#3b82f6" },
+  "golden-hour": { hoodie: "#f59e0b", accent: "#b45309" },
+} as const;
 
 // === LUCY MESSAGES ===
 export const LUCY_MESSAGES = {
@@ -184,6 +227,26 @@ export const LUCY_MESSAGES = {
     "New badge earned: {name}! 🎖️",
     "You just unlocked {name}! Amazing! 🌟",
   ],
+  budgetAlert: [
+    "Heads up! You're getting close to your {budget} budget! 📊",
+    "Budget warning: {budget} is at {percentage}%! 🚨",
+    "Time to slow down on {budget}! You're almost there! ⚠️",
+  ],
+  challengeComplete: [
+    "Challenge completed! You're a champion! 🏆",
+    "You did it! Challenge crushed! 💪",
+    "Weekly challenge done! Collect your rewards! 🎁",
+  ],
+  morning: [
+    "Good morning! Ready to conquer the day? ☀️",
+    "Rise and shine, money master! 🌅",
+    "A new day, new opportunities to save! 💰",
+  ],
+  evening: [
+    "How was your day? Let's review your spending! 🌙",
+    "Evening check-in! Time to track those transactions! ✨",
+    "Winding down? Perfect time to update your finances! 🌃",
+  ],
 } as const;
 
 export const getRandomMessage = (category: keyof typeof LUCY_MESSAGES, replacements?: Record<string, string | number>): string => {
@@ -198,3 +261,104 @@ export const getRandomMessage = (category: keyof typeof LUCY_MESSAGES, replaceme
   
   return message;
 };
+
+// === WEEKLY CHALLENGES ===
+export const CHALLENGE_DEFINITIONS = [
+  { 
+    id: "no_spend_weekend",
+    name: "No-Spend Weekend",
+    description: "Don't log any expenses this weekend",
+    icon: "🚫",
+    xpReward: 200,
+    coinReward: 100,
+    type: "no_expense",
+    duration: 2, // days
+  },
+  { 
+    id: "coffee_cutback",
+    name: "Coffee Cutback",
+    description: "Limit food expenses to under $50 this week",
+    icon: "☕",
+    xpReward: 150,
+    coinReward: 75,
+    type: "category_limit",
+    categoryName: "Food & Dining",
+    limit: 50,
+    duration: 7,
+  },
+  { 
+    id: "savings_sprint",
+    name: "Savings Sprint",
+    description: "Log at least $100 in income this week",
+    icon: "💨",
+    xpReward: 250,
+    coinReward: 125,
+    type: "income_goal",
+    target: 100,
+    duration: 7,
+  },
+  { 
+    id: "transaction_tracker",
+    name: "Transaction Tracker",
+    description: "Log 10 transactions this week",
+    icon: "📝",
+    xpReward: 100,
+    coinReward: 50,
+    type: "transaction_count",
+    target: 10,
+    duration: 7,
+  },
+  { 
+    id: "budget_boss",
+    name: "Budget Boss",
+    description: "Stay under all budgets for the week",
+    icon: "📊",
+    xpReward: 300,
+    coinReward: 150,
+    type: "under_all_budgets",
+    duration: 7,
+  },
+  { 
+    id: "goal_getter",
+    name: "Goal Getter",
+    description: "Add $50 to any savings goal",
+    icon: "🎯",
+    xpReward: 175,
+    coinReward: 80,
+    type: "goal_contribution",
+    target: 50,
+    duration: 7,
+  },
+  { 
+    id: "streak_keeper",
+    name: "Streak Keeper",
+    description: "Maintain a 5-day login streak",
+    icon: "🔥",
+    xpReward: 200,
+    coinReward: 100,
+    type: "streak",
+    target: 5,
+    duration: 7,
+  },
+  { 
+    id: "early_bird",
+    name: "Early Bird",
+    description: "Log a transaction before 9 AM",
+    icon: "🌅",
+    xpReward: 75,
+    coinReward: 40,
+    type: "early_transaction",
+    beforeHour: 9,
+    duration: 7,
+  },
+] as const;
+
+// === NOTIFICATION TYPES ===
+export const NOTIFICATION_TYPES = {
+  STREAK_REMINDER: "streak_reminder",
+  BUDGET_ALERT: "budget_alert",
+  GOAL_PROGRESS: "goal_progress",
+  ACHIEVEMENT_UNLOCKED: "achievement_unlocked",
+  CHALLENGE_AVAILABLE: "challenge_available",
+  DAILY_REWARD: "daily_reward",
+} as const;
