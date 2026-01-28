@@ -21,36 +21,6 @@ const sizeClasses = {
   "2xl": "w-40 h-40 text-7xl",
 };
 
-const mascotVariants = {
-  idle: {
-    y: [0, -5, 0],
-    transition: { duration: 2, repeat: Infinity, ease: "easeInOut" },
-  },
-  excited: {
-    scale: [1, 1.1, 1],
-    rotate: [0, -5, 5, 0],
-    transition: { duration: 0.5, repeat: 3 },
-  },
-  thinking: {
-    rotate: [0, -10, 10, 0],
-    transition: { duration: 1.5, repeat: Infinity },
-  },
-  celebrating: {
-    scale: [1, 1.2, 1],
-    y: [0, -20, 0],
-    transition: { duration: 0.6, repeat: 2, ease: "easeOut" },
-  },
-  concerned: {
-    x: [0, -3, 3, 0],
-    transition: { duration: 0.3, repeat: 3 },
-  },
-  sleepy: {
-    y: [0, 2, 0],
-    rotate: [0, -2, 2, 0],
-    transition: { duration: 3, repeat: Infinity },
-  },
-};
-
 export function LucyMascot({
   expression = "happy",
   size = "md",
@@ -64,19 +34,47 @@ export function LucyMascot({
   const theme = profile?.theme || "classic-lucy";
   const outfit = LUCY_OUTFITS[theme as keyof typeof LUCY_OUTFITS] || LUCY_OUTFITS["classic-lucy"];
 
-  const getAnimationVariant = () => {
+  const getAnimationProps = () => {
     switch (expression) {
       case "excited":
       case "celebrating":
-        return "celebrating";
+        return {
+          scale: [1, 1.2, 1],
+          y: [0, -20, 0],
+        };
       case "thinking":
-        return "thinking";
+        return {
+          rotate: [0, -10, 10, 0],
+        };
       case "concerned":
-        return "concerned";
+        return {
+          x: [0, -3, 3, 0],
+        };
       case "sleepy":
-        return "sleepy";
+        return {
+          y: [0, 2, 0],
+          rotate: [0, -2, 2, 0],
+        };
       default:
-        return "idle";
+        return {
+          y: [0, -5, 0],
+        };
+    }
+  };
+
+  const getTransitionProps = () => {
+    switch (expression) {
+      case "excited":
+      case "celebrating":
+        return { duration: 0.6, repeat: 2 };
+      case "thinking":
+        return { duration: 1.5, repeat: Infinity };
+      case "concerned":
+        return { duration: 0.3, repeat: 3 };
+      case "sleepy":
+        return { duration: 3, repeat: Infinity };
+      default:
+        return { duration: 2, repeat: Infinity };
     }
   };
 
@@ -114,8 +112,8 @@ export function LucyMascot({
 
         {/* Face with animations */}
         <motion.span
-          variants={mascotVariants}
-          animate={animate ? getAnimationVariant() : undefined}
+          animate={animate ? getAnimationProps() : undefined}
+          transition={animate ? getTransitionProps() : undefined}
           className="relative z-10 select-none"
         >
           {LUCY_EXPRESSIONS[expression]}

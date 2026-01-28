@@ -507,6 +507,45 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_challenges: {
+        Row: {
+          challenge_id: string
+          created_at: string
+          current_progress: number
+          end_date: string
+          id: string
+          is_completed: boolean
+          reward_claimed: boolean
+          start_date: string
+          target: number
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          created_at?: string
+          current_progress?: number
+          end_date: string
+          id?: string
+          is_completed?: boolean
+          reward_claimed?: boolean
+          start_date?: string
+          target: number
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string
+          current_progress?: number
+          end_date?: string
+          id?: string
+          is_completed?: boolean
+          reward_claimed?: boolean
+          start_date?: string
+          target?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

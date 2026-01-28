@@ -22,7 +22,9 @@ import {
   Target,
   ChevronRight,
   Sparkles,
-  Gift
+  Gift,
+  Settings,
+  Flame
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getRandomMessage } from "@/lib/constants";
@@ -165,6 +167,12 @@ export default function Dashboard() {
               compact 
               onClick={() => navigate("/rewards")}
             />
+            <button
+              onClick={() => navigate("/settings")}
+              className="w-9 h-9 rounded-full bg-muted/50 flex items-center justify-center hover:bg-muted transition-colors"
+            >
+              <Settings className="w-4 h-4 text-muted-foreground" />
+            </button>
           </div>
         </motion.div>
 

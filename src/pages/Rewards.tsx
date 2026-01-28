@@ -19,6 +19,8 @@ import {
   Trophy,
   Gift,
   Sparkles,
+  Flame,
+  ChevronRight,
 } from "lucide-react";
 import { getStreakReward } from "@/lib/constants";
 
@@ -163,6 +165,27 @@ export default function Rewards() {
               {canClaim && (
                 <Sparkles className="w-6 h-6 text-coins animate-pulse" />
               )}
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Weekly Challenges Link */}
+        <motion.div variants={itemVariants}>
+          <Card 
+            className="cursor-pointer hover:border-primary/50 transition-colors"
+            onClick={() => navigate("/challenges")}
+          >
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-streak/20 flex items-center justify-center">
+                <Flame className="w-6 h-6 text-streak" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold">Weekly Challenges</h3>
+                <p className="text-sm text-muted-foreground">
+                  Complete challenges for bonus rewards!
+                </p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </CardContent>
           </Card>
         </motion.div>
