@@ -236,8 +236,8 @@ export default function Onboarding() {
                     You can unlock more themes later!
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {THEMES.filter(t => t.unlocked).map((theme) => (
+                <div className="grid grid-cols-2 gap-3 max-h-64 overflow-y-auto">
+                  {THEMES.filter(t => t.category === "Core").map((theme) => (
                     <button
                       key={theme.id}
                       onClick={() => setSelectedTheme(theme.id)}

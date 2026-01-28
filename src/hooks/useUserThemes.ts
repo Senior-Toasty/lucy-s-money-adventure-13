@@ -89,24 +89,30 @@ export function useUserThemes() {
     },
   });
 
-  // Check if a theme is unlocked
+  // All themes are now free and unlocked by default
   const isThemeUnlocked = (themeId: string) => {
-    const theme = THEMES.find(t => t.id === themeId);
-    if (!theme) return false;
-    if (theme.cost === 0) return true;
-    return unlockedThemes.some(ut => ut.theme_id === themeId);
+    return true; // All themes are free now!
   };
 
   // Get all themes with unlock status
   const themesWithStatus = THEMES.map(theme => ({
     ...theme,
-    unlocked: isThemeUnlocked(theme.id),
+    unlocked: true, // All themes are free!
     isActive: profile?.theme === theme.id,
   }));
+
+  // Get themes by category
+  const getThemesByCategory = (category: string) => 
+    themesWithStatus.filter(t => t.category === category);
+
+  // Get unique categories
+  const categories = [...new Set(THEMES.map(t => t.category))];
 
   return {
     unlockedThemes,
     themesWithStatus,
+    categories,
+    getThemesByCategory,
     isLoading,
     purchaseTheme,
     applyTheme,
