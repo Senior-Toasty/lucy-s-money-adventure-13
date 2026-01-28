@@ -192,18 +192,22 @@ export default function Rewards() {
 
         {/* Tabs */}
         <Tabs defaultValue="achievements" className="w-full">
-          <TabsList className="w-full grid grid-cols-3">
-            <TabsTrigger value="achievements" className="flex items-center gap-1">
-              <Trophy className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Badges</span>
+          <TabsList className="w-full grid grid-cols-4 h-auto p-1">
+            <TabsTrigger value="achievements" className="flex flex-col items-center gap-0.5 py-2 px-1">
+              <Trophy className="w-4 h-4" />
+              <span className="text-2xs">Badges</span>
             </TabsTrigger>
-            <TabsTrigger value="shop" className="flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Shop</span>
+            <TabsTrigger value="themes" className="flex flex-col items-center gap-0.5 py-2 px-1">
+              <span className="text-base">🎨</span>
+              <span className="text-2xs">Themes</span>
             </TabsTrigger>
-            <TabsTrigger value="themes" className="flex items-center gap-1">
-              🎨
-              <span className="hidden sm:inline">Themes</span>
+            <TabsTrigger value="shop" className="flex flex-col items-center gap-0.5 py-2 px-1">
+              <Sparkles className="w-4 h-4" />
+              <span className="text-2xs">Shop</span>
+            </TabsTrigger>
+            <TabsTrigger value="stats" className="flex flex-col items-center gap-0.5 py-2 px-1">
+              <Flame className="w-4 h-4" />
+              <span className="text-2xs">Stats</span>
             </TabsTrigger>
           </TabsList>
 
@@ -211,12 +215,43 @@ export default function Rewards() {
             <AchievementsTab />
           </TabsContent>
 
+          <TabsContent value="themes" className="mt-4">
+            <ThemesTab />
+          </TabsContent>
+
           <TabsContent value="shop" className="mt-4">
             <ShopTab />
           </TabsContent>
 
-          <TabsContent value="themes" className="mt-4">
-            <ThemesTab />
+          <TabsContent value="stats" className="mt-4">
+            <Card className="p-4 space-y-4">
+              <div className="flex items-center gap-2">
+                <Flame className="w-4 h-4 text-streak" />
+                <h3 className="font-bold">Your Stats</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-muted/50 rounded-xl p-3 text-center">
+                  <p className="text-2xl font-bold">{profile.current_streak}</p>
+                  <p className="text-xs text-muted-foreground">Current Streak</p>
+                </div>
+                <div className="bg-muted/50 rounded-xl p-3 text-center">
+                  <p className="text-2xl font-bold">{profile.longest_streak}</p>
+                  <p className="text-xs text-muted-foreground">Longest Streak</p>
+                </div>
+                <div className="bg-muted/50 rounded-xl p-3 text-center">
+                  <p className="text-2xl font-bold">{profile.level}</p>
+                  <p className="text-xs text-muted-foreground">Level</p>
+                </div>
+                <div className="bg-muted/50 rounded-xl p-3 text-center">
+                  <p className="text-2xl font-bold">{profile.xp.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">Total XP</p>
+                </div>
+                <div className="bg-muted/50 rounded-xl p-3 text-center col-span-2">
+                  <p className="text-2xl font-bold text-coins">{profile.coins.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">Total Coins Earned</p>
+                </div>
+              </div>
+            </Card>
           </TabsContent>
         </Tabs>
       </motion.div>
