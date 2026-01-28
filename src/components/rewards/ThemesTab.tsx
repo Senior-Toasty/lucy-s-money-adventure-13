@@ -3,8 +3,7 @@ import { motion } from "framer-motion";
 import { useUserThemes } from "@/hooks/useUserThemes";
 import { useProfile } from "@/hooks/useProfile";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Coins, Lock, Check, Palette } from "lucide-react";
+import { Check, Palette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -12,7 +11,7 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.05 },
+    transition: { staggerChildren: 0.03 },
   },
 };
 
@@ -23,27 +22,8 @@ const itemVariants = {
 
 export function ThemesTab() {
   const { profile } = useProfile();
-  const { themesWithStatus, purchaseTheme, applyTheme, currentTheme } = useUserThemes();
-  const [purchasingId, setPurchasingId] = useState<string | null>(null);
-
-  const handlePurchase = async (themeId: string, cost: number) => {
-    if (!profile || profile.coins < cost) {
-      toast.error("Not enough coins!");
-      return;
-    }
-
-    setPurchasingId(themeId);
-    try {
-      await purchaseTheme.mutateAsync(themeId);
-      toast.success("Theme unlocked!", {
-        description: "Tap on it to apply it.",
-      });
-    } catch (error) {
-      toast.error("Failed to purchase theme");
-    } finally {
-      setPurchasingId(null);
-    }
-  };
+  const { categories, getThemesByCategory, applyTheme, currentTheme } = useUserThemes();
+  const [selectedCategory, setSelectedCategory] = useState("Core");
 
   const handleApply = async (themeId: string) => {
     try {
@@ -54,41 +34,58 @@ export function ThemesTab() {
     }
   };
 
+  const themesInCategory = getThemesByCategory(selectedCategory);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Palette className="w-4 h-4" />
         <h3 className="font-bold">Theme Collection</h3>
+        <span className="text-xs text-muted-foreground ml-auto">All Free!</span>
       </div>
 
+      {/* Category Pills */}
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        {categories.map((category) => (
+          <button
+            key={category}
+            onClick={() => setSelectedCategory(category)}
+            className={cn(
+              "px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all",
+              selectedCategory === category
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted hover:bg-muted/80"
+            )}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+      {/* Themes Grid */}
       <motion.div
+        key={selectedCategory}
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="grid grid-cols-2 gap-3"
+        className="grid grid-cols-3 gap-2"
       >
-        {themesWithStatus.map((theme) => {
+        {themesInCategory.map((theme) => {
           const isActive = theme.id === currentTheme;
-          const canAfford = profile && profile.coins >= theme.cost;
 
           return (
             <motion.div key={theme.id} variants={itemVariants}>
               <Card
                 className={cn(
-                  "p-4 text-center cursor-pointer transition-all relative overflow-hidden",
-                  isActive && "ring-2 ring-primary",
-                  !theme.unlocked && "opacity-70"
+                  "p-3 text-center cursor-pointer transition-all relative overflow-hidden",
+                  isActive && "ring-2 ring-primary"
                 )}
-                onClick={() => {
-                  if (theme.unlocked) {
-                    handleApply(theme.id);
-                  }
-                }}
+                onClick={() => handleApply(theme.id)}
               >
                 {/* Active checkmark */}
                 {isActive && (
                   <motion.div
-                    className="absolute top-2 right-2 w-6 h-6 rounded-full bg-primary flex items-center justify-center"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center"
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                   >
@@ -98,51 +95,24 @@ export function ThemesTab() {
 
                 {/* Theme Icon */}
                 <motion.span
-                  className="text-4xl block mb-2"
-                  animate={isActive ? { 
-                    scale: [1, 1.1, 1],
-                  } : {}}
+                  className="text-2xl block mb-1"
+                  animate={isActive ? { scale: [1, 1.1, 1] } : {}}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
                   {theme.icon}
                 </motion.span>
 
                 {/* Theme Name */}
-                <p className="font-medium text-sm mb-2">{theme.name}</p>
-
-                {/* Status / Action */}
-                {theme.unlocked ? (
-                  <p className="text-2xs text-success flex items-center justify-center gap-1">
-                    <Check className="w-3 h-3" />
-                    {isActive ? "Active" : "Unlocked"}
-                  </p>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant={canAfford ? "default" : "outline"}
-                    className="w-full text-xs mt-1"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handlePurchase(theme.id, theme.cost);
-                    }}
-                    disabled={!canAfford || purchasingId === theme.id}
-                  >
-                    {purchasingId === theme.id ? (
-                      "Unlocking..."
-                    ) : (
-                      <>
-                        <Lock className="w-3 h-3 mr-1" />
-                        <Coins className="w-3 h-3 mr-1 text-coins" />
-                        {theme.cost}
-                      </>
-                    )}
-                  </Button>
-                )}
+                <p className="text-2xs font-medium truncate">{theme.name}</p>
               </Card>
             </motion.div>
           );
         })}
       </motion.div>
+
+      <p className="text-center text-xs text-muted-foreground">
+        Tap any theme to apply it instantly!
+      </p>
     </div>
   );
 }
