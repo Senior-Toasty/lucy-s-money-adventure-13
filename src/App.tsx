@@ -10,6 +10,8 @@ import Transactions from "./pages/Transactions";
 import Goals from "./pages/Goals";
 import Analytics from "./pages/Analytics";
 import Rewards from "./pages/Rewards";
+import Settings from "./pages/Settings";
+import Challenges from "./pages/Challenges";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +30,8 @@ const App = () => (
           <Route path="/goals" element={<Goals />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/rewards" element={<Rewards />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/challenges" element={<Challenges />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

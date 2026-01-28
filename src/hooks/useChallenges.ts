@@ -26,7 +26,7 @@ export function useChallenges() {
 
   const { data: challenges = [], isLoading } = useQuery({
     queryKey: ["challenges", user?.id],
-    queryFn: async () => {
+    queryFn: async (): Promise<Challenge[]> => {
       if (!user) return [];
 
       const { data, error } = await supabase
@@ -36,7 +36,7 @@ export function useChallenges() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data as Challenge[];
+      return (data || []) as unknown as Challenge[];
     },
     enabled: !!user,
   });
@@ -64,7 +64,7 @@ export function useChallenges() {
       // Mark as claimed
       const { error } = await supabase
         .from("weekly_challenges")
-        .update({ reward_claimed: true })
+        .update({ reward_claimed: true } as never)
         .eq("id", challengeId);
 
       if (error) throw error;
@@ -105,7 +105,7 @@ export function useChallenges() {
         .update({ 
           current_progress: progress,
           is_completed: isCompleted 
-        })
+        } as never)
         .eq("id", challengeId);
 
       if (error) throw error;
