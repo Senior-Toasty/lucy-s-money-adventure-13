@@ -2,8 +2,8 @@ import { createContext, useContext, useState, useEffect, ReactNode, useCallback 
 import { useProfile } from "@/hooks/useProfile";
 import { useDailyRewards } from "@/hooks/useDailyRewards";
 import { useAchievementChecker, UnlockedAchievementResult } from "@/hooks/useAchievementChecker";
-import { AchievementToast } from "@/components/gamification/AchievementToast";
-import { LevelUpToast } from "@/components/gamification/LevelUpToast";
+import { PremiumAchievementToast } from "@/components/gamification/PremiumAchievementToast";
+import { PremiumLevelUpToast } from "@/components/gamification/PremiumLevelUpToast";
 import { DailyRewardModal } from "@/components/gamification/DailyRewardModal";
 import { getLevelInfo } from "@/lib/constants";
 
@@ -146,14 +146,14 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
         claimedReward={claimedReward}
       />
 
-      {/* Achievement Toast */}
-      <AchievementToast
+      {/* Premium Achievement Toast */}
+      <PremiumAchievementToast
         achievement={currentAchievement}
         onClose={() => setCurrentAchievement(null)}
       />
 
-      {/* Level Up Toast */}
-      <LevelUpToast
+      {/* Premium Level Up Toast */}
+      <PremiumLevelUpToast
         newLevel={levelUpLevel}
         onClose={() => setLevelUpLevel(null)}
       />

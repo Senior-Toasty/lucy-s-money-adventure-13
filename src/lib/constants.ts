@@ -99,6 +99,14 @@ export const DEFAULT_CATEGORIES = [
 
 // === THEMES (100+) - ALL FREE! ===
 export const THEMES = [
+  // === 💎 PREMIUM SEXY THEMES ===
+  { id: "luxury-gold", name: "💎 Luxury Gold", icon: "💎", cost: 0, category: "Premium" },
+  { id: "midnight-luxury", name: "🌙 Midnight Luxury", icon: "🌙", cost: 0, category: "Premium" },
+  { id: "sakura-luxe", name: "🌸 Sakura Luxe", icon: "🌸", cost: 0, category: "Premium" },
+  { id: "ocean-depth", name: "🌊 Ocean Depth", icon: "🌊", cost: 0, category: "Premium" },
+  { id: "sunset-sexy", name: "🌅 Sunset Sexy", icon: "🌅", cost: 0, category: "Premium" },
+  { id: "cyberpunk-sexy", name: "🎮 Cyberpunk Sexy", icon: "🎮", cost: 0, category: "Premium" },
+  
   // === CORE THEMES ===
   { id: "classic-lucy", name: "Classic Lucy", icon: "🪙", cost: 0, category: "Core" },
   { id: "midnight-dark", name: "Midnight Dark", icon: "🌙", cost: 0, category: "Core" },
