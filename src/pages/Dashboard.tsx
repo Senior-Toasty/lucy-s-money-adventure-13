@@ -231,7 +231,8 @@ export default function Dashboard() {
                 </div>
                 <Progress 
                   value={levelInfo.progress} 
-                  className="h-2 bg-muted [&>div]:bg-gradient-to-r [&>div]:from-xp [&>div]:to-secondary"
+                  variant="xp"
+                  className="h-3"
                 />
               </CardContent>
             </Card>
