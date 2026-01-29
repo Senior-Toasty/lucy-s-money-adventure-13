@@ -293,33 +293,26 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
   }, [profile?.theme]);
 
-  // Apply theme CSS class
+  // Apply theme CSS class and variables
   const applyThemeClass = (themeId: string) => {
+    const root = document.documentElement;
+    
     // Remove all theme classes
-    document.documentElement.className = document.documentElement.className
+    root.className = root.className
       .split(" ")
       .filter((c) => !c.startsWith("theme-"))
       .join(" ");
     
     // Apply new theme class
-    if (themeId !== "classic-lucy") {
-      document.documentElement.classList.add(`theme-${themeId}`);
-    }
+    root.classList.add(`theme-${themeId}`);
     
     // Apply CSS custom properties for effects
     const themeConfig = themeEffects[themeId] || defaultEffects;
-    document.documentElement.style.setProperty(
-      "--theme-glow-color",
-      themeConfig.glowColor || defaultEffects.glowColor
-    );
-    document.documentElement.style.setProperty(
-      "--theme-glow-intensity",
-      `${themeConfig.glowIntensity || defaultEffects.glowIntensity}px`
-    );
-    document.documentElement.style.setProperty(
-      "--theme-glass-blur",
-      `${themeConfig.glassBlur || defaultEffects.glassBlur}px`
-    );
+    root.style.setProperty("--theme-glow-color", themeConfig.glowColor || defaultEffects.glowColor);
+    root.style.setProperty("--theme-glow-intensity", `${themeConfig.glowIntensity || defaultEffects.glowIntensity}px`);
+    root.style.setProperty("--theme-glass-blur", `${themeConfig.glassBlur || defaultEffects.glassBlur}px`);
+    root.style.setProperty("--theme-primary-glow", themeConfig.primaryGlow || defaultEffects.primaryGlow);
+    root.style.setProperty("--theme-secondary-glow", themeConfig.secondaryGlow || defaultEffects.secondaryGlow);
   };
 
   const setTheme = async (themeId: string) => {
