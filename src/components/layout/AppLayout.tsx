@@ -1,4 +1,5 @@
 import { ReactNode, useState } from "react";
+import { motion } from "framer-motion";
 import { BottomNav } from "./BottomNav";
 import { AddTransactionSheet } from "@/components/transactions/AddTransactionSheet";
 import { cn } from "@/lib/utils";
@@ -13,15 +14,20 @@ export function AppLayout({ children, className, showNav = true }: AppLayoutProp
   const [showAddTransaction, setShowAddTransaction] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background">
-      <main 
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Content with page transition */}
+      <motion.main 
         className={cn(
-          "pb-24 safe-top safe-left safe-right",
+          "pb-24 safe-top safe-left safe-right relative z-10",
           className
         )}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        transition={{ duration: 0.3 }}
       >
         {children}
-      </main>
+      </motion.main>
 
       {showNav && (
         <>
