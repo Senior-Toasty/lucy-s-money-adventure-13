@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useUserThemes } from "@/hooks/useUserThemes";
-import { useProfile } from "@/hooks/useProfile";
-import { Card } from "@/components/ui/card";
-import { Check, Palette } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Check, Palette, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -21,12 +20,14 @@ const itemVariants = {
 };
 
 export function ThemesTab() {
-  const { profile } = useProfile();
   const { categories, getThemesByCategory, applyTheme, currentTheme } = useUserThemes();
+  const { setTheme } = useTheme();
   const [selectedCategory, setSelectedCategory] = useState("Core");
 
   const handleApply = async (themeId: string) => {
     try {
+      // Apply theme context immediately for instant visual feedback
+      setTheme(themeId);
       await applyTheme.mutateAsync(themeId);
       toast.success("Theme applied!");
     } catch (error) {
@@ -39,26 +40,28 @@ export function ThemesTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Palette className="w-4 h-4" />
-        <h3 className="font-bold">Theme Collection</h3>
-        <span className="text-xs text-muted-foreground ml-auto">All Free!</span>
+        <Sparkles className="w-4 h-4 text-primary animate-pulse" />
+        <h3 className="font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">Theme Collection</h3>
+        <span className="text-xs text-primary ml-auto font-medium">All Free!</span>
       </div>
 
       {/* Category Pills */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
         {categories.map((category) => (
-          <button
+          <motion.button
             key={category}
             onClick={() => setSelectedCategory(category)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             className={cn(
-              "px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all",
+              "px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-300",
               selectedCategory === category
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted hover:bg-muted/80"
+                ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                : "bg-card/80 backdrop-blur-sm border border-border/50 hover:border-primary/50 hover:bg-card"
             )}
           >
             {category}
-          </button>
+          </motion.button>
         ))}
       </div>
 
@@ -75,22 +78,35 @@ export function ThemesTab() {
 
           return (
             <motion.div key={theme.id} variants={itemVariants}>
-              <Card
+              <motion.div
                 className={cn(
-                  "p-3 text-center cursor-pointer transition-all relative overflow-hidden",
-                  isActive && "ring-2 ring-primary"
+                  "p-3 text-center cursor-pointer transition-all relative overflow-hidden rounded-xl",
+                  "bg-card/80 backdrop-blur-md border border-border/50",
+                  "hover:shadow-lg hover:shadow-primary/20 hover:border-primary/50",
+                  isActive && "ring-2 ring-primary shadow-lg shadow-primary/30"
                 )}
                 onClick={() => handleApply(theme.id)}
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
               >
                 {/* Active checkmark */}
                 {isActive && (
                   <motion.div
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center shadow-lg"
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                   >
                     <Check className="w-3 h-3 text-primary-foreground" />
                   </motion.div>
+                )}
+
+                {/* Shimmer effect on active */}
+                {isActive && (
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/10 to-transparent"
+                    animate={{ x: ["-100%", "200%"] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                  />
                 )}
 
                 {/* Theme Icon */}
@@ -103,8 +119,8 @@ export function ThemesTab() {
                 </motion.span>
 
                 {/* Theme Name */}
-                <p className="text-2xs font-medium truncate">{theme.name}</p>
-              </Card>
+                <p className="text-2xs font-medium truncate text-foreground/90">{theme.name}</p>
+              </motion.div>
             </motion.div>
           );
         })}
