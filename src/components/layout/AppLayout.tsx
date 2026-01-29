@@ -2,6 +2,7 @@ import { ReactNode, useState } from "react";
 import { motion } from "framer-motion";
 import { BottomNav } from "./BottomNav";
 import { AddTransactionSheet } from "@/components/transactions/AddTransactionSheet";
+import { ThemeBackground } from "@/components/effects/ThemeBackground";
 import { cn } from "@/lib/utils";
 
 interface AppLayoutProps {
@@ -14,7 +15,10 @@ export function AppLayout({ children, className, showNav = true }: AppLayoutProp
   const [showAddTransaction, setShowAddTransaction] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-500">
+      {/* Theme Background with particles and effects */}
+      <ThemeBackground />
+      
       {/* Content with page transition */}
       <motion.main 
         className={cn(
