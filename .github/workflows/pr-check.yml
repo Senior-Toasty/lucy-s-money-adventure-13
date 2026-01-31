@@ -1,0 +1,23 @@
+name: PR Validation
+
+on:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-capacitor
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      - run: npx cap sync android
+
+      - run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
