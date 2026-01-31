@@ -35,7 +35,7 @@ jobs:
       - name: Build Debug APK
         run: |
           cd android
-          ./gradlew assembleDebug${{ format('{0}Debug', matrix.flavor) }} --stacktrace --no-daemon
+          ./gradlew assembleDevDebug${{ format('{0}Debug', matrix.flavor) }} --stacktrace --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
