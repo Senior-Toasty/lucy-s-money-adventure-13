@@ -239,3 +239,12 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
   circular progress and goal edit/archive; ledger RPCs, history, customisation depth,
   challenges and dashboard redesign are still missing)
 - Production-ready: **0%** until the backend is reachable and verification passes.
+
+
+## CI repair log — 2026-11-28
+
+- [x] Fixed Android SDK setup: removed obsolete `tools` package; installs `platform-tools` and `platforms;android-36`.
+- [x] Fixed debug task selection: project has no product flavors, so workflow now runs `assembleDebug` and uploads `app/build/outputs/apk/debug/*.apk`.
+- [x] Latest discovered failure: `:capacitor-android:compileDebugJavaWithJavac` reported `invalid source release: 21` because the shared action installed JDK 17 while Capacitor 8's generated Gradle config targets Java 21.
+- [x] Updated `.github/actions/setup-capacitor/action.yml` to Temurin Java 21. Generated `android/app/capacitor.build.gradle` remains untouched.
+- [~] Re-run debug workflow on commit `2af38a06c580a925b7bac89288b30804498776d9`; final status pending.
