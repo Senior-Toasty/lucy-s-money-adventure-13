@@ -272,4 +272,5 @@ Latest debug workflow repair:
 - Debug workflow already builds the existing no-flavor variant using `./gradlew assembleDebug --stacktrace --no-daemon`.
 - Android SDK setup installs `platform-tools` and `platforms;android-36`; the obsolete `tools` package was removed.
 - Fix commit: `2af38a06c580a925b7bac89288b30804498776d9` (`fix(ci): use Java 21 for Capacitor Android builds`).
-- Next: inspect the workflow run for this commit. If it fails, fetch the failed job logs, identify the first root-cause error, inspect relevant source/config/docs, make one focused fix, and repeat. Do not report success until the run concludes successfully and the APK artifact exists.
+- Verified PASS: run `46177191103` completed successfully on commit `2af38a06c580a925b7bac89288b30804498776d9`; both `Build Debug APK` and `Upload APK` succeeded, and artifact `lucy-debug-apk` exists (4,246,175 bytes). Run URL: https://github.com/Senior-Toasty/lucy-s-money-adventure-13/actions/runs/46177191103.
+- The two documentation-only commits after the code fix triggered redundant runs; they use the same verified workflow and contain no build configuration changes. Continue monitoring the latest-main run only if a fresh verification on the documentation commit is required.
