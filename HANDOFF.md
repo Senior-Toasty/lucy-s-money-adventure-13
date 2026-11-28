@@ -263,3 +263,13 @@ Environment: `.env` must contain `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHA
   (`status = 'cancelled'`) instead of deleting them; never reintroduce a hard-delete path.
 - `.env` is committed; never add service-role keys or secrets to it.
 - The release workflow is currently broken (B-22); fix before tagging a release.
+
+
+## CI handoff update — 2026-11-28
+
+Latest debug workflow repair:
+- `.github/actions/setup-capacitor/action.yml` now installs Temurin Java 21. The prior run failed at `:capacitor-android:compileDebugJavaWithJavac` with `invalid source release: 21` because the action had installed Java 17. Capacitor's generated Gradle config targets Java 21; do not edit that generated file to downgrade it.
+- Debug workflow already builds the existing no-flavor variant using `./gradlew assembleDebug --stacktrace --no-daemon`.
+- Android SDK setup installs `platform-tools` and `platforms;android-36`; the obsolete `tools` package was removed.
+- Fix commit: `2af38a06c580a925b7bac89288b30804498776d9` (`fix(ci): use Java 21 for Capacitor Android builds`).
+- Next: inspect the workflow run for this commit. If it fails, fetch the failed job logs, identify the first root-cause error, inspect relevant source/config/docs, make one focused fix, and repeat. Do not report success until the run concludes successfully and the APK artifact exists.
