@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CircularProgress } from "@/components/goals/CircularProgress";
+import { GoalHistorySheet } from "@/components/goals/GoalHistorySheet";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { LucyMascot } from "@/components/lucy/LucyMascot";
 import { 
@@ -66,6 +67,7 @@ export default function Goals() {
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [showContribute, setShowContribute] = useState<string | null>(null);
   const [showWithdraw, setShowWithdraw] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState<string | null>(null);
 
   // Goal editor form
   const [goalName, setGoalName] = useState("");
@@ -474,6 +476,13 @@ export default function Goals() {
                               Withdraw
                             </Button>
                           </SheetTrigger>
+                          <GoalHistorySheet
+                            goalId={goal.id}
+                            goalName={goal.name}
+                            currencyCode={currencyCode}
+                            open={showHistory === goal.id}
+                            onOpenChange={(open) => setShowHistory(open ? goal.id : null)}
+                          />
                           <Button variant="ghost" size="sm" onClick={() => openEditGoal(goal)} className="gap-1">
                             <Pencil className="w-3 h-3" />
                             Edit

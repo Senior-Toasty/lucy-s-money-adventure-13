@@ -4,7 +4,7 @@
 > Legend: `[x]` done & verified · `[~]` in progress · `[ ]` pending · `[!]` blocked
 
 **Baseline commit at audit:** `56db995` ("test"), branch `main`
-**Last updated:** 2026-11-28 (Phase 1 — backend-independent foundations)
+**Last updated:** 2026-11-28 (Phase 1 client work done & verified; backend decision pending)
 
 ---
 
@@ -155,6 +155,7 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
       through the atomic `unlock_achievement` RPC.
 - [x] Contributions and withdrawals now call `contribute_to_goal` / `withdraw_from_goal`
       RPCs; client-side duplicate reward calls removed; withdrawal UI validates available balance.
+- [x] Goal history sheet reads the contribution/withdrawal ledger with loading/error/empty states.
 
 ---
 
@@ -182,20 +183,23 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
 | Repository inventory | `find`, `git log`, `git status` | PASS (audit only) |
 | Schema inspection | read 3 migrations + generated types | PASS |
 | Live backend probe | `getent hosts <project>.supabase.co`, REST GET | **FAIL — NXDOMAIN / no backend** |
-| Unit tests | `npm test` | NOT RUN (deps still installing; new money tests included) |
-| Lint | `npm run lint` | NOT RUN |
-| Typecheck | `npx tsc -p tsconfig.app.json --noEmit` | NOT RUN |
-| Production build | `npm run build` | NOT RUN |
+| Unit tests | `npm test` | **PASS** — 12 tests (2 files) including 11 money tests; run 2026-11-28 |
+| Lint | `npm run lint` | **FAIL (baseline)** — 4 pre-existing errors in untouched files: `scripts/increment-version.js` (parse error on `assert`), `src/components/ui/command.tsx:24`, `src/components/ui/textarea.tsx:5`, `tailwind.config.ts:207`. 14 warnings. No errors in changed files. |
+| Typecheck | `npx tsc -p tsconfig.app.json --noEmit` | **PASS** — after adding new RPC signatures/enums to generated types |
+| Production build | `npm run build` | **PASS** — built in 3m 2s; 3313 modules; >500 kB chunk warning only |
 
-> Rule: nothing is marked PASS until the command was actually executed.
+> Rule: nothing is marked PASS until the command was actually executed. Commands were run
+> in a clean copy at `/tmp/opencode/lucy-verify` because the original project install never
+> completed. Two initial money tests failed (ceiling constant off by 10^2, non-breaking-space
+> in locale output); both test expectations were corrected and the suite re-run until green.
 
 ---
 
 ## 7. Build status
 
-- Web build: **unverified** (baseline not yet built).
+- Web build: **verified PASS** (`npm run build`, production bundle emitted).
 - Android: **unverified**; release workflow currently misconfigured (B-22).
-- Backend: **unavailable** (B-01).
+- Backend: **unavailable** (B-01); migration written but not applied.
 
 ---
 
@@ -217,11 +221,14 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
 ## 9. Next tasks (exact)
 
 1. **Resolve B-01** with the owner (new Supabase project **or** approved local-first mode).
-2. Run baseline verification (`npm test`, `npm run lint`, `tsc --noEmit`, `npm run build`)
-   and record real results here.
-3. Phase 1 remainder: write migration `goal_ledger_v2` (withdrawal entries, ledger-derived
-   balance, `contribute_to_goal`, `withdraw_from_goal`, `recompute_goal_balance`, atomic
-   reward unlocking) and wire `useGoals` mutations to the RPCs.
+   This is the only thing blocking end-to-end verification and migration application.
+2. Apply `supabase/migrations/20261128120000_goal_ledger_v2.sql` to a live backend, then
+   re-generate `src/integrations/supabase/types.ts` from that schema (types were manually
+   extended for now and must be regenerated to avoid drift).
+3. Phase 2+: contribution editing/soft-delete UI, goal detail view, challenges/weekly
+   generation, deep customisation (per-goal themes, backgrounds, sounds), dashboard
+   redesign, persisted Settings toggles and export of contributions.
+4. Fix the 4 baseline lint errors in untouched files as a separate cleanup task.
 
 ---
 

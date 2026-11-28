@@ -113,6 +113,7 @@ export function useGoals() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["goal-contributions", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["profile", user?.id] });
     },
   });
@@ -152,6 +153,7 @@ export function useGoals() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["goal-contributions", user?.id] });
     },
   });
 

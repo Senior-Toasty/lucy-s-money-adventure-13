@@ -53,7 +53,7 @@ describe("cents arithmetic", () => {
   });
 
   it("respects the DECIMAL(15,2) ceiling", () => {
-    expect(parseMoneyToCents("999999999999999.99")).toBe(MAX_MONEY_CENTS);
+    expect(parseMoneyToCents("9999999999999.99")).toBe(MAX_MONEY_CENTS);
     expect(() => toDecimalString(MAX_MONEY_CENTS + 1)).toThrow();
   });
 });
@@ -75,7 +75,7 @@ describe("progress", () => {
 describe("formatCents", () => {
   it("formats with the requested currency and locale", () => {
     expect(formatCents(123456, "USD", "en-US")).toBe("$1,234.56");
-    expect(formatCents(123456, "ZAR", "en-ZA")).toContain("1 234,56");
+    expect(formatCents(123456, "ZAR", "en-ZA").replace(/\u00a0/g, " ")).toContain("1 234,56");
   });
 
   it("does not throw for an unsupported currency code", () => {

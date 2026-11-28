@@ -179,25 +179,37 @@ export type Database = {
         Row: {
           amount: number
           created_at: string
+          deleted_at: string | null
+          entry_type: Database["public"]["Enums"]["goal_entry_type"]
           goal_id: string
           id: string
+          is_deleted: boolean
           note: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
           amount: number
           created_at?: string
+          deleted_at?: string | null
+          entry_type?: Database["public"]["Enums"]["goal_entry_type"]
           goal_id: string
           id?: string
+          is_deleted?: boolean
           note?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
           amount?: number
           created_at?: string
+          deleted_at?: string | null
+          entry_type?: Database["public"]["Enums"]["goal_entry_type"]
           goal_id?: string
           id?: string
+          is_deleted?: boolean
           note?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -212,7 +224,9 @@ export type Database = {
       }
       goals: {
         Row: {
+          archived_at: string | null
           color: string | null
+          completion_reward_granted: boolean
           created_at: string
           current_amount: number
           deadline: string | null
@@ -227,7 +241,9 @@ export type Database = {
           xp_reward: number | null
         }
         Insert: {
+          archived_at?: string | null
           color?: string | null
+          completion_reward_granted?: boolean
           created_at?: string
           current_amount?: number
           deadline?: string | null
@@ -242,7 +258,9 @@ export type Database = {
           xp_reward?: number | null
         }
         Update: {
+          archived_at?: string | null
           color?: string | null
+          completion_reward_granted?: boolean
           created_at?: string
           current_amount?: number
           deadline?: string | null
@@ -305,6 +323,7 @@ export type Database = {
           currency: string | null
           current_streak: number
           display_name: string | null
+          goals_completed: number
           id: string
           last_active_date: string | null
           level: number
@@ -313,6 +332,8 @@ export type Database = {
           streak_freeze_available: boolean | null
           theme: string | null
           timezone: string | null
+          total_coins_earned: number
+          total_xp_earned: number
           updated_at: string
           user_id: string
           xp: number
@@ -324,6 +345,7 @@ export type Database = {
           currency?: string | null
           current_streak?: number
           display_name?: string | null
+          goals_completed?: number
           id?: string
           last_active_date?: string | null
           level?: number
@@ -332,6 +354,8 @@ export type Database = {
           streak_freeze_available?: boolean | null
           theme?: string | null
           timezone?: string | null
+          total_coins_earned?: number
+          total_xp_earned?: number
           updated_at?: string
           user_id: string
           xp?: number
@@ -343,6 +367,7 @@ export type Database = {
           currency?: string | null
           current_streak?: number
           display_name?: string | null
+          goals_completed?: number
           id?: string
           last_active_date?: string | null
           level?: number
@@ -351,6 +376,8 @@ export type Database = {
           streak_freeze_available?: boolean | null
           theme?: string | null
           timezone?: string | null
+          total_coins_earned?: number
+          total_xp_earned?: number
           updated_at?: string
           user_id?: string
           xp?: number
@@ -551,11 +578,43 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      award_profile_rewards: {
+        Args: {
+          p_user_id: string
+          p_xp: number
+          p_coins: number
+          p_goal_completion?: boolean
+        }
+        Returns: undefined
+      }
       calculate_level: { Args: { xp_amount: number }; Returns: number }
+      contribute_to_goal: {
+        Args: { p_goal_id: string; p_amount: number; p_note?: string | null }
+        Returns: Json
+      }
+      delete_goal_contribution: {
+        Args: { p_entry_id: string }
+        Returns: Json
+      }
       get_level_title: { Args: { level_num: number }; Returns: string }
+      recompute_goal_balance: {
+        Args: { p_goal_id: string }
+        Returns: Json
+      }
+      spend_coins: { Args: { p_amount: number }; Returns: undefined }
+      unlock_achievement: { Args: { p_code: string }; Returns: Json }
+      update_goal_contribution: {
+        Args: { p_entry_id: string; p_amount: number; p_note?: string | null }
+        Returns: Json
+      }
+      withdraw_from_goal: {
+        Args: { p_goal_id: string; p_amount: number; p_note?: string | null }
+        Returns: Json
+      }
     }
     Enums: {
       achievement_rarity: "common" | "uncommon" | "rare" | "epic" | "legendary"
+      goal_entry_type: "contribution" | "withdrawal"
       goal_status: "active" | "completed" | "cancelled"
       powerup_type:
         | "2x_xp"

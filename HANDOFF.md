@@ -176,14 +176,19 @@ withdrawals validated against available balance; rewards awarded inside SQL.
 
 ## 9. Current implementation state
 
-- Auth, profile, transactions, goals (create/edit/contribute/archive/restore), daily rewards,
-  achievements, shop, themes and onboarding are **implemented but unverified**.
+- Auth, profile, transactions, goals (create/edit/contribute/withdraw/archive/restore +
+  history), daily rewards, achievements, shop, themes and onboarding are **implemented but
+  unverified end-to-end** (no reachable backend).
+- Verification run 2026-11-28 in a clean dependency install: `npm test` **PASS** (12 tests),
+  `tsc --noEmit` **PASS**, `npm run build` **PASS**. `npm run lint` has **4 pre-existing
+  errors in untouched baseline files** and 14 warnings; no errors in changed files.
 - Budgets and challenges have data layers without usable UI.
 - Customisation is theme-id selection only; 106/160 listed themes have no CSS.
-- `CircularProgress` now exists and is used by the Goals page; withdrawal/history UI is pending.
-- Real money utility tests exist but have not been executed (dependencies still installing).
+- `CircularProgress`, withdrawal UI, and a goal history sheet are implemented and wired.
 - Duplicate background mount removed; reduced-motion handling added.
-- Backend unreachable → end-to-end flows cannot be exercised today.
+- Generated Supabase types were manually extended to match the pending migration; **regenerate
+  them from the live schema after applying the migration** to avoid drift.
+- Backend unreachable → the migration is written but unapplied; E2E flows cannot be exercised.
 
 ---
 
@@ -227,7 +232,7 @@ Full bug list with IDs: see `PROGRESS.md` §4.
 ```bash
 npm install            # dependencies (no node_modules in repo)
 npm run dev            # Vite dev server on :8080
-npm test               # Vitest (currently placeholder)
+npm test               # Vitest (12 tests: 11 money + 1 placeholder)
 npm run lint           # ESLint flat config
 npx tsc -p tsconfig.app.json --noEmit   # typecheck
 npm run build          # production web build → dist/
