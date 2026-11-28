@@ -1,0 +1,209 @@
+# LUCY — Implementation Progress
+
+> Permanent progress tracker. Updated after every meaningful milestone.
+> Legend: `[x]` done & verified · `[~]` in progress · `[ ]` pending · `[!]` blocked
+
+**Baseline commit at audit:** `56db995` ("test"), branch `main`
+**Last updated:** 2026-11-28 (Phase 0 — repository audit)
+
+---
+
+## 1. Project objective
+
+Evolve the existing Lucy app (Vite + React + TS + Tailwind/shadcn + Capacitor + Supabase)
+into a **savings-first, gamified, highly customizable** companion:
+
+- personalised savings goals with animated circular progress
+- accurate contribution / withdrawal ledger
+- XP, levels, coins, streaks, achievements, challenges
+- deep but cohesive theming/customisation
+- savings-centric dashboard
+- preserved transaction / budget / analytics functionality
+- no fake features, no placeholder buttons, no double-counted money
+
+---
+
+## 2. Current development phase
+
+**Phase 0 — Audit: COMPLETE.**
+**Phase 1 — Reliable savings data architecture: NOT STARTED (blocked on backend decision).**
+
+The repository audit is finished. No production code has been modified yet.
+The single blocking question is the **dead Supabase backend** (see §7, B-01).
+Two viable paths are documented in HANDOFF.md §11; a decision is required before
+schema/RPC work starts.
+
+---
+
+## 3. Audit — what the existing app already does
+
+### Working foundations (to preserve)
+- [x] Vite 5 + React 18 + TypeScript + Tailwind 3 + shadcn/ui component library
+- [x] Supabase email/password auth (`useAuth`) with session persistence
+- [x] Profile row auto-created on signup via DB trigger
+- [x] Row Level Security on all user tables
+- [x] Transaction CRUD hooks + add-transaction bottom sheet (create only in UI)
+- [x] Budget data model + derived spend/percentage logic in `useBudgets`
+- [x] Goal create + contribute (add-only) in `useGoals` / Goals page
+- [x] XP/level math (`getLevelInfo`) + level titles
+- [x] Streak + daily reward claim with `UNIQUE(user_id, claim_date)` guard
+- [x] Achievement definitions (32 seeded) + checker + toast UI
+- [x] Theme system: CSS variables, 54 working theme classes, particle backgrounds
+- [x] Power-up shop (buy/activate) backed by DB tables
+- [x] Onboarding flow (name, currency, theme)
+- [x] JSON data export (profile, transactions, budgets, goals)
+- [x] Capacitor Android wrapper + GitHub Actions build workflows (web build valid)
+
+### Incomplete / partially wired
+- [~] Challenges: table + hook exist, but **nothing ever creates a challenge row** and
+      **progress is never updated** → screen is permanently empty.
+- [~] Budgets: hook exists, **no UI to create/edit/delete budgets anywhere**.
+- [~] Achievements: several condition types never evaluate correctly (see B-04…B-07).
+- [~] Celebration overlay (`triggerCelebration`) is never called → dead feature.
+- [~] Power-ups: multiplier helpers exist, but only 2x XP is actually applied (transactions).
+- [~] `PremiumXpBar` is unused; `XpProgressBar` is used instead.
+- [~] Settings notification switches are **local state only**, not persisted.
+- [~] Goal contributions are stored but never displayed; no withdrawal support.
+
+---
+
+## 4. Audit — known bugs and architectural problems
+
+### Blockers
+- [!] **B-01 Supabase project is dead.** `lrnemomfeoxavjmlkhxa.supabase.co` does not
+      resolve in DNS; REST/auth calls fail. The app cannot log in or persist data.
+- [!] **B-02 No dependency install / no verification run yet.** `node_modules` was absent;
+      `npm install` is running. No test/lint/typecheck/build has been executed at audit time.
+
+### Financial correctness
+- [ ] **B-03 Goal balance is duplicated and not transactional.**
+      `goals.current_amount` is a cached copy of `sum(goal_contributions.amount)`.
+      Contribution insert + goal update are two separate requests: a failure between them
+      silently desynchronises the ledger. No withdrawal type, no edit/delete of entries.
+- [ ] **B-04 Deleting a goal cascades away its contribution history**
+      (`ON DELETE CASCADE`) — permanent loss of financial records.
+- [ ] **B-05 Float money math.** DECIMAL(15,2) in Postgres, but every calculation is JS
+      `Number` + `parseFloat` + `toLocaleString`. Needs integer-minor-unit (cents) handling.
+- [ ] **B-06 Transaction list is capped at 100 rows** (`useTransactions().limit(100)`), and
+      totals/analytics are derived from that capped list → income/expense/balance and charts
+      become wrong after 100 transactions.
+- [ ] **B-07 Savings vs spending are not separated.** No concept of a "savings transfer";
+      contributions never touch `transactions`, so the dashboard cannot distinguish
+      money moved to savings from money spent. (Required by the brief.)
+
+### Gamification
+- [ ] **B-08 Stale-closure XP/coin loss.** `useProfile.addXp/addCoins` read `profile` from a
+      closed-over render value and write `profile.xp + amount`. Several sequential awards
+      (e.g. multiple achievements in one check) overwrite each other → only the last counts.
+- [ ] **B-09 Achievement condition mismatch.** DB uses `savings_total`; checker handles
+      `total_saved` → all savings milestones are unreachable.
+- [ ] **B-10 `coins_earned` uses current coin balance**, not lifetime earned → wrong unlocks.
+- [ ] **B-11 Secret achievements are unreachable / mis-thresholded.**
+      `early_bird` shadows `night_owl` (`hour < 6` branch first), and `big_spender` triggers at
+      1,000 while the definition says 10,000.
+- [ ] **B-12 Achievement XP/coin awards are not atomic with unlock insert**; duplicate award
+      possible under retry/race. Unlock insert is guarded by UNIQUE, rewards are not.
+- [ ] **B-13 Daily reward preview can lie.** Modal shows reward for `current_streak + 1`
+      even when the streak has already lapsed (claim would reset to day 1).
+- [ ] **B-14 Challenge rewards / progress are client-trusted and never generated.**
+      No weekly seeding, no progress updates, claim not a conditional update (race window).
+- [ ] **B-15 Onboarding promises "+100 Coins" and a "New Friend" achievement** that are not
+      implemented as events (coins come from the column default only; the badge does not exist).
+- [ ] **B-16 No lifetime counters** (total saved, total coins earned, goals completed ever) —
+      needed for honest achievements and analytics.
+
+### Customisation / UI
+- [ ] **B-17 106 of 160 themes have no CSS.** `THEMES` lists them as selectable and the UI
+      says "All Free! Tap any theme"; selecting a CSS-less theme changes nothing.
+- [ ] **B-18 Duplicate background renderer.** `ThemeBackground` is mounted in `App.tsx` **and**
+      inside every `AppLayout` → two particle layers / double animation cost on mobile.
+- [ ] **B-19 No `prefers-reduced-motion` support**; infinite particle/celebration animations
+      run unconditionally.
+- [ ] **B-20 No sound, celebration-intensity, dashboard-layout, number-format or
+      currency-placement preferences** despite being core requirements.
+- [ ] **B-21 Settings "Themes" and "Power-ups" links both go to `/rewards`**; notification
+      toggles do not persist; no per-goal theme fields in DB.
+
+### Data / platform
+- [ ] **B-22 Release workflow is broken**: `./gradlew assembleDevDebug--no-daemon` and the APK
+      path `apk/prod/release` do not match the project.
+- [ ] **B-23 `.env` is committed** (anon key only; acceptable but must never gain secrets).
+- [ ] **B-24 `useAuth()` opens a new Supabase auth subscription in every calling component.**
+- [ ] **B-25 No error boundaries / route guards**; pages redirect manually and can flash.
+- [ ] **B-26 Only placeholder tests exist** (`expect(true).toBe(true)`).
+
+---
+
+## 5. Implementation roadmap (agreed priority)
+
+| # | Phase | Scope | Status |
+|---|-------|-------|--------|
+| 0 | Audit | full repo + DB + live backend inspection | [x] |
+| 1 | Savings data core | ledger as source of truth, RPCs, cents math, withdrawals, edit/delete, tests | [ ] |
+| 2 | Goals UX | full goal editor (icon/colour/description/category/milestones/settings), animated circular progress | [ ] |
+| 3 | Contributions UX | history, notes, dates, edit/delete, overfunding, goal detail view | [ ] |
+| 4 | Gamification | atomic XP/coins, levels, streak fixes, achievement engine, milestone rewards | [ ] |
+| 5 | Dashboard | savings-first redesign, totals, deadlines, recent contributions, streak/XP/coins | [ ] |
+| 6 | Customisation | theme presets that actually work, custom colours, motion/sound/celebration prefs, layout prefs, currency formatting | [ ] |
+| 7 | Challenges | weekly/monthly generation, real progress tracking, claim safety | [ ] |
+| 8 | Analytics & polish | savings analytics, export, accessibility, performance | [ ] |
+| 9 | Verification & release | tests, lint, tsc, build, Android sync, docs | [ ] |
+
+---
+
+## 6. Tests performed
+
+| Check | Command | Result |
+|-------|---------|--------|
+| Repository inventory | `find`, `git log`, `git status` | PASS (audit only) |
+| Schema inspection | read 3 migrations + generated types | PASS |
+| Live backend probe | `getent hosts <project>.supabase.co`, REST GET | **FAIL — NXDOMAIN / no backend** |
+| Unit tests | `npm test` | NOT RUN (deps installing) |
+| Lint | `npm run lint` | NOT RUN |
+| Typecheck | `npx tsc -p tsconfig.app.json --noEmit` | NOT RUN |
+| Production build | `npm run build` | NOT RUN |
+
+> Rule: nothing is marked PASS until the command was actually executed.
+
+---
+
+## 7. Build status
+
+- Web build: **unverified** (baseline not yet built).
+- Android: **unverified**; release workflow currently misconfigured (B-22).
+- Backend: **unavailable** (B-01).
+
+---
+
+## 8. Important architectural decisions
+
+1. **Preserve the stack** (Vite/React/TS/Tailwind/shadcn/Capacitor). No rewrite.
+2. **Ledger over cached balance**: `goal_contributions` becomes the single source of truth;
+   `goals.current_amount` becomes a derived cache updated inside a DB transaction/RPC.
+3. **Money as integer minor units** in application code (cents), converted at the DB boundary.
+4. **Server-side atomic gamification**: XP/coin awards and achievement unlocks via SQL
+   functions so rewards cannot be double-claimed or lost.
+5. **Savings ≠ spending**: contributions are a separate ledger and are explicitly excluded
+   from expense analytics.
+6. **No fake catalogue**: a theme is only listed if it has a real, tested CSS definition.
+7. **Docs stay in sync** with every milestone (this file + HANDOFF.md).
+
+---
+
+## 9. Next tasks (exact)
+
+1. **Resolve B-01** with the owner (new Supabase project **or** approved local-first mode).
+2. Run baseline verification (`npm test`, `npm run lint`, `tsc --noEmit`, `npm run build`)
+   and record real results here.
+3. Phase 1: write migration `goal_ledger_v2` (withdrawals, entry types, RPC
+   `contribute_to_goal`, `withdraw_from_goal`, `recompute_goal_balance`, `award_rewards`)
+   plus a money utility module and its unit tests.
+
+---
+
+## 10. Overall completion estimate
+
+- Audit: **100%**
+- Product brief delivered: **~20%** (existing finance/gamification shell, but savings core,
+  contributions history, customisation depth, challenges and dashboard redesign are missing)
+- Production-ready: **0%** until the backend is reachable and verification passes.
