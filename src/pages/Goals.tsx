@@ -23,6 +23,7 @@ import {
   Pencil,
   Archive,
   RotateCcw,
+  Minus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatCents, fromDbAmount, parseMoneyToCents, progressPercent, remainingCents } from "@/lib/money";
@@ -56,13 +57,15 @@ export default function Goals() {
     addGoal,
     updateGoal,
     contributeToGoal,
+    withdrawFromGoal,
     archiveGoal,
     restoreGoal,
   } = useGoals();
-  const { profile, addXp, addCoins } = useProfile();
+  const { profile } = useProfile();
   const [showGoalEditor, setShowGoalEditor] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [showContribute, setShowContribute] = useState<string | null>(null);
+  const [showWithdraw, setShowWithdraw] = useState<string | null>(null);
 
   // Goal editor form
   const [goalName, setGoalName] = useState("");
@@ -72,8 +75,9 @@ export default function Goals() {
   const [selectedIcon, setSelectedIcon] = useState("🎯");
   const [selectedColor, setSelectedColor] = useState("#10b981");
 
-  // Contribute form
+  // Ledger forms
   const [contributeAmount, setContributeAmount] = useState("");
+  const [withdrawAmount, setWithdrawAmount] = useState("");
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -185,23 +189,46 @@ export default function Goals() {
       });
 
       if (result.completed) {
-        await addXp.mutateAsync(500);
-        await addCoins.mutateAsync(100);
         toast.success(
           <div className="space-y-1">
             <p className="font-bold">🎉 Goal Completed!</p>
-            <p className="text-sm">+500 XP • +100 Coins</p>
+            <p className="text-sm">+{result.xp_earned} XP • +{result.coins_earned} Coins</p>
           </div>
         );
       } else {
-        await addXp.mutateAsync(15);
-        toast.success("Contribution added! +15 XP");
+        toast.success(`Contribution added! +${result.xp_earned} XP`);
       }
 
       setShowContribute(null);
       setContributeAmount("");
     } catch (error) {
       toast.error("Failed to add contribution");
+    }
+  };
+
+  const handleWithdraw = async (goal: Goal) => {
+    const amountCents = parseMoneyToCents(withdrawAmount);
+    const availableCents = fromDbAmount(goal.current_amount);
+
+    if (amountCents === null || amountCents <= 0) {
+      toast.error("Enter an amount greater than zero with up to two decimals");
+      return;
+    }
+    if (amountCents > availableCents) {
+      toast.error(`You can withdraw at most ${formatCents(availableCents, currencyCode)}`);
+      return;
+    }
+
+    try {
+      await withdrawFromGoal.mutateAsync({
+        goalId: goal.id,
+        amount: amountCents / 100,
+      });
+      toast.success(`Withdrew ${formatCents(amountCents, currencyCode)} from ${goal.name}`);
+      setShowWithdraw(null);
+      setWithdrawAmount("");
+    } catch (error) {
+      toast.error("Failed to withdraw — check the available balance and try again");
     }
   };
 
@@ -436,22 +463,67 @@ export default function Goals() {
                         </SheetContent>
                       </Sheet>
 
-                      <div className="flex gap-2 mt-2">
-                        <Button variant="ghost" size="sm" onClick={() => openEditGoal(goal)} className="gap-1">
-                          <Pencil className="w-3 h-3" />
-                          Edit
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleArchiveGoal(goal.id)}
-                          disabled={archiveGoal.isPending}
-                          className="gap-1"
-                        >
-                          <Archive className="w-3 h-3" />
-                          Archive
-                        </Button>
-                      </div>
+                      <Sheet
+                        open={showWithdraw === goal.id}
+                        onOpenChange={(open) => setShowWithdraw(open ? goal.id : null)}
+                      >
+                        <div className="flex gap-2 mt-2">
+                          <SheetTrigger asChild>
+                            <Button variant="ghost" size="sm" className="gap-1">
+                              <Minus className="w-3 h-3" />
+                              Withdraw
+                            </Button>
+                          </SheetTrigger>
+                          <Button variant="ghost" size="sm" onClick={() => openEditGoal(goal)} className="gap-1">
+                            <Pencil className="w-3 h-3" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleArchiveGoal(goal.id)}
+                            disabled={archiveGoal.isPending}
+                            className="gap-1"
+                          >
+                            <Archive className="w-3 h-3" />
+                            Archive
+                          </Button>
+                        </div>
+                        <SheetContent side="bottom" className="rounded-t-3xl">
+                          <SheetHeader>
+                            <SheetTitle>Withdraw from {goal.name}</SheetTitle>
+                          </SheetHeader>
+                          <div className="space-y-4 mt-6">
+                            <p className="text-center text-muted-foreground">
+                              {formatCents(currentCents, currencyCode)} available to withdraw
+                            </p>
+                            <div className="relative">
+                              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-muted-foreground">
+                                {currencyCode}
+                              </span>
+                              <Input
+                                type="number"
+                                inputMode="decimal"
+                                step="0.01"
+                                min="0.01"
+                                max={(currentCents / 100).toFixed(2)}
+                                placeholder="0.00"
+                                value={withdrawAmount}
+                                onChange={(e) => setWithdrawAmount(e.target.value)}
+                                className="pl-12 text-2xl h-16 text-center"
+                              />
+                            </div>
+                            <Button
+                              variant="destructive"
+                              onClick={() => handleWithdraw(goal)}
+                              disabled={withdrawFromGoal.isPending || currentCents <= 0}
+                              className="w-full h-14 text-lg font-bold rounded-xl"
+                            >
+                              {withdrawFromGoal.isPending ? "Withdrawing..." : "Withdraw Savings"}
+                            </Button>
+                          </div>
+                        </SheetContent>
+                      </Sheet>
                     </CardContent>
                   </Card>
                 </motion.div>

@@ -96,47 +96,24 @@ export function useGoals() {
     mutationFn: async ({ goalId, amount, note }: { goalId: string; amount: number; note?: string }) => {
       if (!user) throw new Error("Not authenticated");
 
-      // Add contribution record
-      const { error: contribError } = await supabase
-        .from("goal_contributions")
-        .insert({
-          user_id: user.id,
-          goal_id: goalId,
-          amount,
-          note,
-        });
+      const { data, error } = await supabase.rpc("contribute_to_goal", {
+        p_goal_id: goalId,
+        p_amount: amount,
+        p_note: note ?? null,
+      });
 
-      if (contribError) throw contribError;
+      if (error) throw error;
 
-      // Get current goal
-      const { data: goal, error: goalError } = await supabase
-        .from("goals")
-        .select("*")
-        .eq("id", goalId)
-        .single();
-
-      if (goalError) throw goalError;
-
-      const newAmount = Number(goal.current_amount) + amount;
-      const isCompleted = newAmount >= Number(goal.target_amount);
-
-      // Update goal
-      const { data: updatedGoal, error: updateError } = await supabase
-        .from("goals")
-        .update({
-          current_amount: newAmount,
-          status: isCompleted ? "completed" : "active",
-        })
-        .eq("id", goalId)
-        .select()
-        .single();
-
-      if (updateError) throw updateError;
-
-      return { goal: updatedGoal as Goal, completed: isCompleted };
+      return data as unknown as {
+        goal: Goal;
+        completed: boolean;
+        xp_earned: number;
+        coins_earned: number;
+      };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["profile", user?.id] });
     },
   });
 
@@ -154,6 +131,24 @@ export function useGoals() {
 
       if (error) throw error;
       return data as Goal;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["goals", user?.id] });
+    },
+  });
+
+  const withdrawFromGoal = useMutation({
+    mutationFn: async ({ goalId, amount, note }: { goalId: string; amount: number; note?: string }) => {
+      if (!user) throw new Error("Not authenticated");
+
+      const { data, error } = await supabase.rpc("withdraw_from_goal", {
+        p_goal_id: goalId,
+        p_amount: amount,
+        p_note: note ?? null,
+      });
+
+      if (error) throw error;
+      return data as unknown as { goal: Goal; withdrawn: number };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals", user?.id] });
@@ -182,6 +177,7 @@ export function useGoals() {
     addGoal,
     updateGoal,
     contributeToGoal,
+    withdrawFromGoal,
     archiveGoal,
     restoreGoal,
   };

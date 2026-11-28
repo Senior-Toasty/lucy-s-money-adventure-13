@@ -117,7 +117,7 @@ migration, `supabase/migrations/20261128120000_goal_ledger_v2.sql`, addresses th
 | File | Responsibility | Notes |
 |------|----------------|-------|
 | `useProfile` | profile query + `addXp`, `addCoins`, `spendCoins`, `updateProfile` | reward/spend mutations now call SQL functions from the pending ledger migration |
-| `useGoals` | goals query, `addGoal`, `updateGoal`, `contributeToGoal`, `archiveGoal`, `restoreGoal` | archive preserves contributions; contribute is still non-atomic until Phase 1 migration |
+| `useGoals` | goals query + create/edit/contribute/withdraw/archive/restore | mutations call ledger RPCs from the pending migration; no client-side reward calls |
 | `useTransactions` | list (limit 100), add/update/delete, totals | totals only over fetched page (B-06) |
 | `useBudgets` | budgets + month spend enrichment, `overBudget`, `nearBudget` | no UI consumes mutations |
 | `useCategories` | list + `initializeCategories` (13 defaults), CRUD | seeding runs from Dashboard |
@@ -153,11 +153,14 @@ migration, `supabase/migrations/20261128120000_goal_ledger_v2.sql`, addresses th
 
 ```
 Goals page
-  └─ useGoals.contributeToGoal({goalId, amount})
-       ├─ INSERT goal_contributions (user_id, goal_id, amount, note)
-       ├─ SELECT goals row
-       ├─ UPDATE goals SET current_amount = old + amount, status = completed|active
-       └─ UI then calls addXp (15 or 500) / addCoins (100 on completion)
+  ├─ useGoals.contributeToGoal → rpc contribute_to_goal
+  │    ├─ INSERT goal_contributions (entry_type = 'contribution')
+  │    ├─ recompute_goal_balance() from the ledger
+  │    └─ award_profile_rewards() atomically (15 XP, or completion XP + 100 coins once)
+  └─ useGoals.withdrawFromGoal → rpc withdraw_from_goal
+       ├─ validates amount against ledger balance
+       ├─ INSERT goal_contributions (entry_type = 'withdrawal')
+       └─ recompute_goal_balance()
 ```
 Progress is now computed with `progressPercent()` from `src/lib/money.ts` (integer cents,
 clamped to 100) and rendered by `CircularProgress`. Amounts are parsed with

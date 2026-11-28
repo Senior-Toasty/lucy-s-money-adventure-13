@@ -77,12 +77,10 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
       `npm install` is running. No test/lint/typecheck/build has been executed at audit time.
 
 ### Financial correctness
-- [ ] **B-03 Goal balance is duplicated and not transactional.**
-      `goals.current_amount` is a cached copy of `sum(goal_contributions.amount)`.
-      Contribution insert + goal update are two separate requests: a failure between them
-      silently desynchronises the ledger. No withdrawal type, no edit/delete of entries.
-- [ ] **B-04 Deleting a goal cascades away its contribution history**
-      (`ON DELETE CASCADE`) — permanent loss of financial records.
+- [~] **B-03 Goal balance is duplicated and not transactional.** RPCs now derive the cached
+      balance from the ledger in one transaction; client is wired but migration not applied yet.
+- [~] **B-04 Deleting a goal cascades away its contribution history.** UI now archives instead
+      of deleting; prepared migration changes the FK to `RESTRICT`.
 - [ ] **B-05 Float money math.** DECIMAL(15,2) in Postgres, but every calculation is JS
       `Number` + `parseFloat` + `toLocaleString`. Needs integer-minor-unit (cents) handling.
 - [ ] **B-06 Transaction list is capped at 100 rows** (`useTransactions().limit(100)`), and
@@ -155,6 +153,8 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
 - [x] `useProfile` XP/coin/spend mutations routed through the atomic SQL functions.
 - [x] Achievement checker handles `savings_total` with integer cents and unlocks/rewards
       through the atomic `unlock_achievement` RPC.
+- [x] Contributions and withdrawals now call `contribute_to_goal` / `withdraw_from_goal`
+      RPCs; client-side duplicate reward calls removed; withdrawal UI validates available balance.
 
 ---
 
@@ -165,7 +165,7 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
 | 0 | Audit | full repo + DB + live backend inspection | [x] |
 | 1 | Savings data core | ledger as source of truth, RPCs, cents math, withdrawals, edit/delete, tests | [~] |
 | 2 | Goals UX | full goal editor (icon/colour/description/category/milestones/settings), animated circular progress | [~] |
-| 3 | Contributions UX | history, notes, dates, edit/delete, overfunding, goal detail view | [ ] |
+| 3 | Contributions UX | history, notes, dates, edit/delete, overfunding, goal detail view | [~] |
 | 4 | Gamification | atomic XP/coins, levels, streak fixes, achievement engine, milestone rewards | [ ] |
 | 5 | Dashboard | savings-first redesign, totals, deadlines, recent contributions, streak/XP/coins | [ ] |
 | 6 | Customisation | theme presets that actually work, custom colours, motion/sound/celebration prefs, layout prefs, currency formatting | [ ] |
