@@ -14,7 +14,7 @@ runs:
     - uses: actions/setup-java@v4
       with:
         distribution: temurin
-        java-version: 17
+        java-version: 21
 
     # The legacy SDK package "tools" was removed from Google's SDK
     # repository. Install the current platform tools and the project's
