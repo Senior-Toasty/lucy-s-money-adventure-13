@@ -247,4 +247,4 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
 - [x] Fixed debug task selection: project has no product flavors, so workflow now runs `assembleDebug` and uploads `app/build/outputs/apk/debug/*.apk`.
 - [x] Latest discovered failure: `:capacitor-android:compileDebugJavaWithJavac` reported `invalid source release: 21` because the shared action installed JDK 17 while Capacitor 8's generated Gradle config targets Java 21.
 - [x] Updated `.github/actions/setup-capacitor/action.yml` to Temurin Java 21. Generated `android/app/capacitor.build.gradle` remains untouched.
-- [~] Re-run debug workflow on commit `2af38a06c580a925b7bac89288b30804498776d9`; final status pending.
+- [x] Debug workflow verified PASS on commit `2af38a06c580a925b7bac89288b30804498776d9` (run `46177191103`). `Build Debug APK` and `Upload APK` both succeeded; artifact `lucy-debug-apk` uploaded (4,246,175 bytes). Run URL: https://github.com/Senior-Toasty/lucy-s-money-adventure-13/actions/runs/46177191103.
