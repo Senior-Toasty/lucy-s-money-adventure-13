@@ -93,17 +93,17 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
       money moved to savings from money spent. (Required by the brief.)
 
 ### Gamification
-- [ ] **B-08 Stale-closure XP/coin loss.** `useProfile.addXp/addCoins` read `profile` from a
-      closed-over render value and write `profile.xp + amount`. Several sequential awards
-      (e.g. multiple achievements in one check) overwrite each other → only the last counts.
-- [ ] **B-09 Achievement condition mismatch.** DB uses `savings_total`; checker handles
-      `total_saved` → all savings milestones are unreachable.
+- [~] **B-08 Stale-closure XP/coin loss.** Client now calls atomic SQL functions
+      (`award_profile_rewards`, `spend_coins`) instead of read-modify-write, but the migration
+      is not applied until the backend decision is made.
+- [~] **B-09 Achievement condition mismatch.** Checker now handles both `savings_total` and
+      `total_saved`, comparing integer cents. Pending backend/verification.
 - [ ] **B-10 `coins_earned` uses current coin balance**, not lifetime earned → wrong unlocks.
 - [ ] **B-11 Secret achievements are unreachable / mis-thresholded.**
       `early_bird` shadows `night_owl` (`hour < 6` branch first), and `big_spender` triggers at
       1,000 while the definition says 10,000.
-- [ ] **B-12 Achievement XP/coin awards are not atomic with unlock insert**; duplicate award
-      possible under retry/race. Unlock insert is guarded by UNIQUE, rewards are not.
+- [~] **B-12 Achievement XP/coin awards are not atomic with unlock insert.** Checker now calls
+      the `unlock_achievement` RPC, which inserts and rewards in one transaction (pending migration).
 - [ ] **B-13 Daily reward preview can lie.** Modal shows reward for `current_streak + 1`
       even when the streak has already lapsed (claim would reset to day 1).
 - [ ] **B-14 Challenge rewards / progress are client-trusted and never generated.**
@@ -151,7 +151,10 @@ in HANDOFF.md §11; a decision is required before schema/RPC work starts.
       animation when reduced motion is requested.
 - [x] `supabase/migrations/20261128120000_goal_ledger_v2.sql` prepared: typed contribution/
       withdrawal ledger, FK change to `RESTRICT`, ledger recomputation, atomic contribution/
-      withdrawal/edit/soft-delete and achievement functions. **Not applied or executed.**
+      withdrawal/edit/soft-delete, reward and coin-spending functions. **Not applied or executed.**
+- [x] `useProfile` XP/coin/spend mutations routed through the atomic SQL functions.
+- [x] Achievement checker handles `savings_total` with integer cents and unlocks/rewards
+      through the atomic `unlock_achievement` RPC.
 
 ---
 

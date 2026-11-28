@@ -6,6 +6,7 @@ import { useAchievements } from "./useAchievements";
 import { useTransactions } from "./useTransactions";
 import { useGoals } from "./useGoals";
 import { useBudgets } from "./useBudgets";
+import { fromDbAmount, sumCents } from "@/lib/money";
 
 export interface UnlockedAchievementResult {
   id: string;
@@ -18,21 +19,56 @@ export interface UnlockedAchievementResult {
   coin_reward: number;
 }
 
+interface UnlockRpcResult {
+  unlocked: boolean;
+  definition?: {
+    id: string;
+    code: string;
+    name: string;
+    description: string;
+    icon: string;
+    rarity: string | null;
+    xp_reward: number | null;
+    coin_reward: number | null;
+  };
+}
+
 export function useAchievementChecker() {
   const { user } = useAuth();
-  const { profile, addXp, addCoins } = useProfile();
+  const { profile } = useProfile();
   const { allAchievements, userAchievements } = useAchievements();
   const { transactions } = useTransactions();
   const { goals } = useGoals();
   const { budgets } = useBudgets();
   const queryClient = useQueryClient();
 
+  const toResult = (definition: NonNullable<UnlockRpcResult["definition"]>): UnlockedAchievementResult => ({
+    id: definition.id,
+    code: definition.code,
+    name: definition.name,
+    description: definition.description,
+    icon: definition.icon,
+    rarity: definition.rarity || "common",
+    xp_reward: definition.xp_reward ?? 50,
+    coin_reward: definition.coin_reward ?? 25,
+  });
+
+  const unlock = async (code: string): Promise<UnlockedAchievementResult | null> => {
+    const { data, error } = await supabase.rpc("unlock_achievement", { p_code: code });
+    if (error) throw error;
+
+    const result = data as unknown as UnlockRpcResult | null;
+    if (!result?.unlocked || !result.definition) return null;
+    return toResult(result.definition);
+  };
+
   const checkAndUnlockAchievements = useMutation({
     mutationFn: async (): Promise<UnlockedAchievementResult[]> => {
       if (!user || !profile) return [];
 
-      const unlockedIds = new Set(userAchievements.map(ua => ua.achievement_id));
+      const unlockedIds = new Set(userAchievements.map((ua) => ua.achievement_id));
       const newlyUnlocked: UnlockedAchievementResult[] = [];
+      const totalSavedCents = sumCents(goals.map((goal) => fromDbAmount(goal.current_amount)));
 
       for (const achievement of allAchievements) {
         if (unlockedIds.has(achievement.id)) continue;
@@ -52,65 +88,35 @@ export function useAchievementChecker() {
             shouldUnlock = profile.level >= achievement.condition_value;
             break;
 
-          case "coins_earned":
-            // We'll track total coins earned separately in future
-            // For now, use current coins as approximation
-            shouldUnlock = profile.coins >= achievement.condition_value;
-            break;
-
           case "goals_created":
             shouldUnlock = goals.length >= achievement.condition_value;
             break;
 
           case "goals_completed":
-            const completedGoals = goals.filter(g => g.status === "completed");
-            shouldUnlock = completedGoals.length >= achievement.condition_value;
+            shouldUnlock =
+              goals.filter((goal) => goal.status === "completed").length >= achievement.condition_value;
             break;
 
           case "budgets_created":
             shouldUnlock = budgets.length >= achievement.condition_value;
             break;
 
+          // The seeded definitions use `savings_total`; older clients used `total_saved`.
+          case "savings_total":
           case "total_saved":
-            const totalSaved = goals.reduce((sum, g) => sum + Number(g.current_amount), 0);
-            shouldUnlock = totalSaved >= achievement.condition_value;
+            shouldUnlock = totalSavedCents >= achievement.condition_value * 100;
             break;
 
-          // Special achievements are handled elsewhere
+          // Special achievements are unlocked from explicit events elsewhere.
           case "special":
+          case "coins_earned":
             break;
         }
 
-        if (shouldUnlock) {
-          // Insert the achievement
-          const { error } = await supabase
-            .from("user_achievements")
-            .insert({
-              user_id: user.id,
-              achievement_id: achievement.id,
-            });
+        if (!shouldUnlock) continue;
 
-          if (!error) {
-            newlyUnlocked.push({
-              id: achievement.id,
-              code: achievement.code,
-              name: achievement.name,
-              description: achievement.description,
-              icon: achievement.icon,
-              rarity: achievement.rarity || "common",
-              xp_reward: achievement.xp_reward || 50,
-              coin_reward: achievement.coin_reward || 25,
-            });
-
-            // Award XP and coins
-            if (achievement.xp_reward) {
-              await addXp.mutateAsync(achievement.xp_reward);
-            }
-            if (achievement.coin_reward) {
-              await addCoins.mutateAsync(achievement.coin_reward);
-            }
-          }
-        }
+        const unlocked = await unlock(achievement.code);
+        if (unlocked) newlyUnlocked.push(unlocked);
       }
 
       return newlyUnlocked;
@@ -121,44 +127,10 @@ export function useAchievementChecker() {
     },
   });
 
-  // Check for special time-based achievements
   const checkSpecialAchievement = useMutation({
     mutationFn: async (achievementCode: string): Promise<UnlockedAchievementResult | null> => {
       if (!user || !profile) return null;
-
-      const achievement = allAchievements.find(a => a.code === achievementCode);
-      if (!achievement) return null;
-
-      const unlockedIds = new Set(userAchievements.map(ua => ua.achievement_id));
-      if (unlockedIds.has(achievement.id)) return null;
-
-      const { error } = await supabase
-        .from("user_achievements")
-        .insert({
-          user_id: user.id,
-          achievement_id: achievement.id,
-        });
-
-      if (error) return null;
-
-      // Award XP and coins
-      if (achievement.xp_reward) {
-        await addXp.mutateAsync(achievement.xp_reward);
-      }
-      if (achievement.coin_reward) {
-        await addCoins.mutateAsync(achievement.coin_reward);
-      }
-
-      return {
-        id: achievement.id,
-        code: achievement.code,
-        name: achievement.name,
-        description: achievement.description,
-        icon: achievement.icon,
-        rarity: achievement.rarity || "common",
-        xp_reward: achievement.xp_reward || 50,
-        coin_reward: achievement.coin_reward || 25,
-      };
+      return unlock(achievementCode);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-achievements"] });

@@ -63,67 +63,53 @@ export function useProfile() {
     },
   });
 
+  // All reward mutations go through SQL functions so concurrent awards cannot
+  // overwrite each other with a stale `profile` value (B-08).
+  const awardRewards = async (
+    xpAmount: number,
+    coinAmount: number,
+    goalCompletion = false,
+  ) => {
+    if (!user) throw new Error("Not authenticated");
+
+    const { error } = await supabase.rpc("award_profile_rewards", {
+      p_user_id: user.id,
+      p_xp: xpAmount,
+      p_coins: coinAmount,
+      p_goal_completion: goalCompletion,
+    });
+
+    if (error) throw error;
+    await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
+  };
+
   const addXp = useMutation({
     mutationFn: async (xpAmount: number) => {
-      if (!user || !profile) throw new Error("Not authenticated");
+      const leveledUp = profile
+        ? getLevelInfo(profile.xp + xpAmount).level > profile.level
+        : false;
 
-      const newXp = profile.xp + xpAmount;
-      const levelInfo = getLevelInfo(newXp);
-
-      const { data, error } = await supabase
-        .from("profiles")
-        .update({ 
-          xp: newXp,
-          level: levelInfo.level,
-        })
-        .eq("user_id", user.id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return { profile: data as Profile, leveledUp: levelInfo.level > profile.level };
-    },
-    onSuccess: ({ profile }) => {
-      queryClient.setQueryData(["profile", user?.id], profile);
+      await awardRewards(xpAmount, 0);
+      return { leveledUp };
     },
   });
 
   const addCoins = useMutation({
     mutationFn: async (coinAmount: number) => {
-      if (!user || !profile) throw new Error("Not authenticated");
-
-      const { data, error } = await supabase
-        .from("profiles")
-        .update({ coins: profile.coins + coinAmount })
-        .eq("user_id", user.id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data as Profile;
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(["profile", user?.id], data);
+      await awardRewards(0, coinAmount);
     },
   });
 
   const spendCoins = useMutation({
     mutationFn: async (coinAmount: number) => {
-      if (!user || !profile) throw new Error("Not authenticated");
-      if (profile.coins < coinAmount) throw new Error("Not enough coins");
+      if (!user) throw new Error("Not authenticated");
 
-      const { data, error } = await supabase
-        .from("profiles")
-        .update({ coins: profile.coins - coinAmount })
-        .eq("user_id", user.id)
-        .select()
-        .single();
+      const { error } = await supabase.rpc("spend_coins", {
+        p_amount: coinAmount,
+      });
 
       if (error) throw error;
-      return data as Profile;
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(["profile", user?.id], data);
+      await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
     },
   });
 

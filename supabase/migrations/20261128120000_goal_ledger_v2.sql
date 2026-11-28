@@ -124,6 +124,30 @@ END;
 $$;
 
 -- ---------------------------------------------
+-- Safe coin spending (no stale balance reads)
+-- ---------------------------------------------
+CREATE OR REPLACE FUNCTION public.spend_coins(p_amount integer)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF p_amount IS NULL OR p_amount <= 0 THEN
+    RAISE EXCEPTION 'Invalid coin amount' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.profiles
+  SET coins = coins - p_amount
+  WHERE user_id = auth.uid() AND coins >= p_amount;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Not enough coins' USING ERRCODE = '22023';
+  END IF;
+END;
+$$;
+
+-- ---------------------------------------------
 -- Contribution + reward, all in one transaction
 -- ---------------------------------------------
 CREATE OR REPLACE FUNCTION public.contribute_to_goal(
@@ -361,4 +385,5 @@ GRANT EXECUTE ON FUNCTION public.contribute_to_goal(uuid, numeric, text) TO auth
 GRANT EXECUTE ON FUNCTION public.withdraw_from_goal(uuid, numeric, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.update_goal_contribution(uuid, numeric, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.delete_goal_contribution(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.spend_coins(integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.unlock_achievement(text) TO authenticated;

@@ -116,13 +116,13 @@ migration, `supabase/migrations/20261128120000_goal_ledger_v2.sql`, addresses th
 
 | File | Responsibility | Notes |
 |------|----------------|-------|
-| `useProfile` | profile query + `addXp`, `addCoins`, `spendCoins`, `updateProfile` | **XP/coin mutations use stale closure reads — do not build on them (B-08)** |
+| `useProfile` | profile query + `addXp`, `addCoins`, `spendCoins`, `updateProfile` | reward/spend mutations now call SQL functions from the pending ledger migration |
 | `useGoals` | goals query, `addGoal`, `updateGoal`, `contributeToGoal`, `archiveGoal`, `restoreGoal` | archive preserves contributions; contribute is still non-atomic until Phase 1 migration |
 | `useTransactions` | list (limit 100), add/update/delete, totals | totals only over fetched page (B-06) |
 | `useBudgets` | budgets + month spend enrichment, `overBudget`, `nearBudget` | no UI consumes mutations |
 | `useCategories` | list + `initializeCategories` (13 defaults), CRUD | seeding runs from Dashboard |
 | `useAchievements` | definitions + unlocks, split into unlocked/locked/secret | |
-| `useAchievementChecker` | evaluates conditions, inserts unlocks, awards XP/coins | condition-type mismatches (B-09…B-12) |
+| `useAchievementChecker` | evaluates conditions and calls `unlock_achievement` RPC | handles both savings condition names; atomic unlock/reward pending migration |
 | `useChallenges` | weekly challenge query, claim, manual progress update | never seeded or progressed |
 | `useDailyRewards` | today's claim, history, streak calc, claim mutation | preview bug B-13 |
 | `usePowerups` | definitions, inventory, buy/activate, multipliers | purchase not atomic |
