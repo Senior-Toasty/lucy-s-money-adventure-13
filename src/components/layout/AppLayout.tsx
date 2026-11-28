@@ -2,7 +2,6 @@ import { ReactNode, useState } from "react";
 import { motion } from "framer-motion";
 import { BottomNav } from "./BottomNav";
 import { AddTransactionSheet } from "@/components/transactions/AddTransactionSheet";
-import { ThemeBackground } from "@/components/effects/ThemeBackground";
 import { cn } from "@/lib/utils";
 
 interface AppLayoutProps {
@@ -16,9 +15,8 @@ export function AppLayout({ children, className, showNav = true }: AppLayoutProp
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-500">
-      {/* Theme Background with particles and effects */}
-      <ThemeBackground />
-      
+      {/* Global ThemeBackground is mounted once in App.tsx */}
+
       {/* Content with page transition */}
       <motion.main 
         className={cn(

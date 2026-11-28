@@ -1,27 +1,31 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { useGoals, GoalInput } from "@/hooks/useGoals";
+import { useGoals, GoalInput, Goal } from "@/hooks/useGoals";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CircularProgress } from "@/components/goals/CircularProgress";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { LucyMascot } from "@/components/lucy/LucyMascot";
 import { 
-  Target, 
-  Plus, 
+  Target,
+  Plus,
   Trophy,
   Calendar,
-  Sparkles
+  Sparkles,
+  Pencil,
+  Archive,
+  RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CURRENCIES } from "@/lib/constants";
+import { formatCents, fromDbAmount, parseMoneyToCents, progressPercent, remainingCents } from "@/lib/money";
 import { toast } from "sonner";
 
 const containerVariants = {
@@ -43,13 +47,26 @@ const goalColors = ["#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#f97316", "#eab
 export default function Goals() {
   const { isAuthenticated, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const { goals, activeGoals, completedGoals, isLoading, addGoal, contributeToGoal } = useGoals();
+  const {
+    goals,
+    activeGoals,
+    completedGoals,
+    cancelledGoals,
+    isLoading,
+    addGoal,
+    updateGoal,
+    contributeToGoal,
+    archiveGoal,
+    restoreGoal,
+  } = useGoals();
   const { profile, addXp, addCoins } = useProfile();
-  const [showAddGoal, setShowAddGoal] = useState(false);
+  const [showGoalEditor, setShowGoalEditor] = useState(false);
+  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [showContribute, setShowContribute] = useState<string | null>(null);
-  
-  // Add goal form
+
+  // Goal editor form
   const [goalName, setGoalName] = useState("");
+  const [goalDescription, setGoalDescription] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
   const [deadline, setDeadline] = useState("");
   const [selectedIcon, setSelectedIcon] = useState("🎯");
@@ -77,44 +94,94 @@ export default function Goals() {
     );
   }
 
-  const currency = CURRENCIES.find(c => c.code === profile?.currency) || CURRENCIES[0];
+  const currencyCode = profile?.currency || "USD";
 
-  const handleAddGoal = async () => {
-    if (!goalName.trim() || !targetAmount) {
-      toast.error("Please fill in all required fields");
+  const resetGoalForm = () => {
+    setEditingGoal(null);
+    setGoalName("");
+    setGoalDescription("");
+    setTargetAmount("");
+    setDeadline("");
+    setSelectedIcon("🎯");
+    setSelectedColor("#10b981");
+  };
+
+  const openCreateGoal = () => {
+    resetGoalForm();
+    setShowGoalEditor(true);
+  };
+
+  const openEditGoal = (goal: Goal) => {
+    setEditingGoal(goal);
+    setGoalName(goal.name);
+    setGoalDescription(goal.description || "");
+    setTargetAmount((fromDbAmount(goal.target_amount) / 100).toFixed(2));
+    setDeadline(goal.deadline || "");
+    setSelectedIcon(goal.icon);
+    setSelectedColor(goal.color);
+    setShowGoalEditor(true);
+  };
+
+  const handleSaveGoal = async () => {
+    const targetCents = parseMoneyToCents(targetAmount);
+    if (!goalName.trim() || targetCents === null || targetCents <= 0) {
+      toast.error("Enter a name and a valid target amount");
       return;
     }
 
     const input: GoalInput = {
-      name: goalName,
-      target_amount: parseFloat(targetAmount),
+      name: goalName.trim(),
+      description: goalDescription.trim() || undefined,
+      target_amount: targetCents / 100,
       deadline: deadline || undefined,
       icon: selectedIcon,
       color: selectedColor,
     };
 
     try {
-      await addGoal.mutateAsync(input);
-      toast.success("Goal created! 🎯");
-      setShowAddGoal(false);
-      setGoalName("");
-      setTargetAmount("");
-      setDeadline("");
+      if (editingGoal) {
+        await updateGoal.mutateAsync({ id: editingGoal.id, ...input });
+        toast.success("Goal updated");
+      } else {
+        await addGoal.mutateAsync(input);
+        toast.success("Goal created! 🎯");
+      }
+      setShowGoalEditor(false);
+      resetGoalForm();
     } catch (error) {
-      toast.error("Failed to create goal");
+      toast.error(editingGoal ? "Failed to update goal" : "Failed to create goal");
+    }
+  };
+
+  const handleArchiveGoal = async (id: string) => {
+    try {
+      await archiveGoal.mutateAsync(id);
+      toast.success("Goal archived — its contribution history is kept");
+    } catch (error) {
+      toast.error("Failed to archive goal");
+    }
+  };
+
+  const handleRestoreGoal = async (id: string) => {
+    try {
+      await restoreGoal.mutateAsync(id);
+      toast.success("Goal restored");
+    } catch (error) {
+      toast.error("Failed to restore goal");
     }
   };
 
   const handleContribute = async (goalId: string) => {
-    if (!contributeAmount || parseFloat(contributeAmount) <= 0) {
-      toast.error("Please enter a valid amount");
+    const amountCents = parseMoneyToCents(contributeAmount);
+    if (amountCents === null || amountCents <= 0) {
+      toast.error("Enter an amount greater than zero with up to two decimals");
       return;
     }
 
     try {
       const result = await contributeToGoal.mutateAsync({
         goalId,
-        amount: parseFloat(contributeAmount),
+        amount: amountCents / 100,
       });
 
       if (result.completed) {
@@ -144,21 +211,21 @@ export default function Goals() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-display font-bold">Goals</h1>
-          <Sheet open={showAddGoal} onOpenChange={setShowAddGoal}>
-            <SheetTrigger asChild>
-              <Button size="sm" className="gap-2 rounded-xl">
-                <Plus className="w-4 h-4" />
-                New Goal
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="h-[80vh] rounded-t-3xl">
+          <Button size="sm" onClick={openCreateGoal} className="gap-2 rounded-xl">
+            <Plus className="w-4 h-4" />
+            New Goal
+          </Button>
+
+          <Sheet open={showGoalEditor} onOpenChange={setShowGoalEditor}>
+            <SheetContent side="bottom" className="h-[85vh] rounded-t-3xl overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Create a Goal</SheetTitle>
+                <SheetTitle>{editingGoal ? "Edit Goal" : "Create a Goal"}</SheetTitle>
               </SheetHeader>
-              <div className="space-y-6 mt-6">
+              <div className="space-y-5 mt-6">
                 <div className="space-y-2">
-                  <Label>Goal Name</Label>
+                  <Label htmlFor="goal-name">Goal Name</Label>
                   <Input
+                    id="goal-name"
                     placeholder="e.g., Vacation Fund"
                     value={goalName}
                     onChange={(e) => setGoalName(e.target.value)}
@@ -167,24 +234,40 @@ export default function Goals() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Target Amount</Label>
+                  <Label htmlFor="goal-description">Description (optional)</Label>
+                  <Textarea
+                    id="goal-description"
+                    placeholder="What are you saving for?"
+                    value={goalDescription}
+                    onChange={(e) => setGoalDescription(e.target.value)}
+                    rows={2}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="goal-target">Target Amount</Label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-muted-foreground">
-                      {currency.symbol}
+                      {currencyCode}
                     </span>
                     <Input
+                      id="goal-target"
                       type="number"
+                      inputMode="decimal"
+                      step="0.01"
+                      min="0.01"
                       placeholder="0.00"
                       value={targetAmount}
                       onChange={(e) => setTargetAmount(e.target.value)}
-                      className="pl-10 h-12"
+                      className="pl-14 h-12"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Deadline (optional)</Label>
+                  <Label htmlFor="goal-deadline">Deadline (optional)</Label>
                   <Input
+                    id="goal-deadline"
                     type="date"
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
@@ -198,6 +281,9 @@ export default function Goals() {
                     {goalIcons.map((icon) => (
                       <button
                         key={icon}
+                        type="button"
+                        aria-label={`Use ${icon} icon`}
+                        aria-pressed={selectedIcon === icon}
                         onClick={() => setSelectedIcon(icon)}
                         className={cn(
                           "w-12 h-12 rounded-xl border-2 text-2xl transition-all",
@@ -218,6 +304,9 @@ export default function Goals() {
                     {goalColors.map((color) => (
                       <button
                         key={color}
+                        type="button"
+                        aria-label={`Use ${color} color`}
+                        aria-pressed={selectedColor === color}
                         onClick={() => setSelectedColor(color)}
                         className={cn(
                           "w-10 h-10 rounded-full border-4 transition-all",
@@ -232,11 +321,11 @@ export default function Goals() {
                 </div>
 
                 <Button
-                  onClick={handleAddGoal}
-                  disabled={addGoal.isPending}
+                  onClick={handleSaveGoal}
+                  disabled={addGoal.isPending || updateGoal.isPending}
                   className="w-full h-14 text-lg font-bold rounded-xl"
                 >
-                  {addGoal.isPending ? "Creating..." : "Create Goal"}
+                  {editingGoal ? "Save Changes" : "Create Goal"}
                 </Button>
               </div>
             </SheetContent>
@@ -256,37 +345,38 @@ export default function Goals() {
               Active Goals ({activeGoals.length})
             </h2>
             {activeGoals.map((goal) => {
-              const progress = (Number(goal.current_amount) / Number(goal.target_amount)) * 100;
-              const remaining = Number(goal.target_amount) - Number(goal.current_amount);
-              
+              const currentCents = fromDbAmount(goal.current_amount);
+              const targetCents = fromDbAmount(goal.target_amount);
+              const progress = progressPercent(currentCents, targetCents);
+              const remaining = remainingCents(currentCents, targetCents);
+
               return (
                 <motion.div key={goal.id} variants={itemVariants}>
                   <Card className="overflow-hidden">
-                    <div 
+                    <div
                       className="h-1"
-                      style={{ 
-                        background: `linear-gradient(90deg, ${goal.color} ${progress}%, transparent ${progress}%)` 
+                      style={{
+                        background: `linear-gradient(90deg, ${goal.color} ${progress}%, transparent ${progress}%)`,
                       }}
                     />
                     <CardContent className="p-4">
                       <div className="flex items-start gap-4">
-                        <div 
-                          className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0"
-                          style={{ backgroundColor: `${goal.color}20` }}
-                        >
-                          {goal.icon}
-                        </div>
+                        <CircularProgress
+                          value={progress}
+                          size={88}
+                          stroke={8}
+                          color={goal.color}
+                          icon={<span aria-hidden="true">{goal.icon}</span>}
+                          label={`${goal.name} progress`}
+                          caption={formatCents(remaining, currencyCode)}
+                        />
                         <div className="flex-1 min-w-0">
                           <h3 className="font-bold truncate">{goal.name}</h3>
                           <p className="text-sm text-muted-foreground">
-                            {currency.symbol}{Number(goal.current_amount).toLocaleString()} of {currency.symbol}{Number(goal.target_amount).toLocaleString()}
+                            {formatCents(currentCents, currencyCode)} of {formatCents(targetCents, currencyCode)}
                           </p>
-                          <Progress 
-                            value={progress} 
-                            className="h-2 mt-2"
-                          />
                           <div className="flex items-center justify-between mt-2">
-                            <span className="text-sm font-medium">{Math.round(progress)}%</span>
+                            <span className="text-sm font-medium">{Math.round(progress)}% saved</span>
                             {goal.deadline && (
                               <span className="text-2xs text-muted-foreground flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />
@@ -317,14 +407,17 @@ export default function Goals() {
                           </SheetHeader>
                           <div className="space-y-4 mt-6">
                             <p className="text-center text-muted-foreground">
-                              {currency.symbol}{remaining.toLocaleString()} remaining to reach your goal
+                              {formatCents(remaining, currencyCode)} remaining to reach your goal
                             </p>
                             <div className="relative">
                               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-muted-foreground">
-                                {currency.symbol}
+                                {currencyCode}
                               </span>
                               <Input
                                 type="number"
+                                inputMode="decimal"
+                                step="0.01"
+                                min="0.01"
                                 placeholder="0.00"
                                 value={contributeAmount}
                                 onChange={(e) => setContributeAmount(e.target.value)}
@@ -342,6 +435,23 @@ export default function Goals() {
                           </div>
                         </SheetContent>
                       </Sheet>
+
+                      <div className="flex gap-2 mt-2">
+                        <Button variant="ghost" size="sm" onClick={() => openEditGoal(goal)} className="gap-1">
+                          <Pencil className="w-3 h-3" />
+                          Edit
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleArchiveGoal(goal.id)}
+                          disabled={archiveGoal.isPending}
+                          className="gap-1"
+                        >
+                          <Archive className="w-3 h-3" />
+                          Archive
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -375,10 +485,74 @@ export default function Goals() {
                     <div className="flex-1">
                       <h3 className="font-medium line-through">{goal.name}</h3>
                       <p className="text-sm text-success">
-                        ✓ {currency.symbol}{Number(goal.target_amount).toLocaleString()} saved!
+                        ✓ {formatCents(fromDbAmount(goal.target_amount), currencyCode)} saved!
                       </p>
                     </div>
                     <Trophy className="w-6 h-6 text-coins" />
+                    <div className="flex flex-col gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Edit ${goal.name}`}
+                        onClick={() => openEditGoal(goal)}
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Archive ${goal.name}`}
+                        onClick={() => handleArchiveGoal(goal.id)}
+                        disabled={archiveGoal.isPending}
+                      >
+                        <Archive className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Archived Goals — history is intentionally kept */}
+        {cancelledGoals.length > 0 && (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-4"
+          >
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Archive className="w-5 h-5 text-muted-foreground" />
+              Archived ({cancelledGoals.length})
+            </h2>
+            {cancelledGoals.map((goal) => (
+              <motion.div key={goal.id} variants={itemVariants}>
+                <Card className="opacity-70">
+                  <CardContent className="p-4 flex items-center gap-4">
+                    <div
+                      className="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
+                      style={{ backgroundColor: `${goal.color}20` }}
+                    >
+                      {goal.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium truncate">{goal.name}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {formatCents(fromDbAmount(goal.current_amount), currencyCode)} saved before archiving
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleRestoreGoal(goal.id)}
+                      disabled={restoreGoal.isPending}
+                      className="gap-1"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      Restore
+                    </Button>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -394,7 +568,7 @@ export default function Goals() {
             <p className="text-muted-foreground text-sm mb-4">
               Goals help you save for what matters most. What are you saving for?
             </p>
-            <Button onClick={() => setShowAddGoal(true)} className="gap-2">
+            <Button onClick={openCreateGoal} className="gap-2">
               <Plus className="w-4 h-4" />
               Create Goal
             </Button>

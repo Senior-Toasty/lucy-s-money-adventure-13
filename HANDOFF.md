@@ -94,7 +94,8 @@ DB helper functions: `handle_updated_at()`, `handle_new_user()` (creates profile
 
 **Known schema gaps for the savings-first goal:** no withdrawal/type on contributions,
 no per-goal theme/milestones/settings, no lifetime counters, no ledger-derived balance
-invariant, no RPCs (all writes are multi-step client calls).
+invariant, no RPCs (all writes are multi-step client calls). A prepared-but-unapplied
+migration, `supabase/migrations/20261128120000_goal_ledger_v2.sql`, addresses these gaps.
 
 ---
 
@@ -116,7 +117,7 @@ invariant, no RPCs (all writes are multi-step client calls).
 | File | Responsibility | Notes |
 |------|----------------|-------|
 | `useProfile` | profile query + `addXp`, `addCoins`, `spendCoins`, `updateProfile` | **XP/coin mutations use stale closure reads — do not build on them (B-08)** |
-| `useGoals` | goals query, `addGoal`, `updateGoal`, `contributeToGoal`, `deleteGoal` | contribute = insert + separate update; no withdraw |
+| `useGoals` | goals query, `addGoal`, `updateGoal`, `contributeToGoal`, `archiveGoal`, `restoreGoal` | archive preserves contributions; contribute is still non-atomic until Phase 1 migration |
 | `useTransactions` | list (limit 100), add/update/delete, totals | totals only over fetched page (B-06) |
 | `useBudgets` | budgets + month spend enrichment, `overBudget`, `nearBudget` | no UI consumes mutations |
 | `useCategories` | list + `initializeCategories` (13 defaults), CRUD | seeding runs from Dashboard |
@@ -158,8 +159,10 @@ Goals page
        ├─ UPDATE goals SET current_amount = old + amount, status = completed|active
        └─ UI then calls addXp (15 or 500) / addCoins (100 on completion)
 ```
-Progress is computed in the view as `current_amount / target_amount * 100` (uncapped, float).
-There is no withdrawal, no history UI, no overfunding handling, no rounding policy.
+Progress is now computed with `progressPercent()` from `src/lib/money.ts` (integer cents,
+clamped to 100) and rendered by `CircularProgress`. Amounts are parsed with
+`parseMoneyToCents()` before they reach Supabase. **The underlying write path is still
+non-atomic** and has no withdrawals/history UI; that requires the Phase 1 migration/RPCs.
 
 **Target architecture (Phase 1):** contributions table is the source of truth with
 `entry_type ('contribution'|'withdrawal')`; balance is derived by SUM and cached via a
@@ -170,12 +173,13 @@ withdrawals validated against available balance; rewards awarded inside SQL.
 
 ## 9. Current implementation state
 
-- Auth, profile, transactions, goals (add-only), daily rewards, achievements, shop, themes
-  and onboarding are **implemented but unverified**.
+- Auth, profile, transactions, goals (create/edit/contribute/archive/restore), daily rewards,
+  achievements, shop, themes and onboarding are **implemented but unverified**.
 - Budgets and challenges have data layers without usable UI.
 - Customisation is theme-id selection only; 106/160 listed themes have no CSS.
-- No circular progress component exists (`LiquidProgress` is linear).
-- Placeholder test only; no CI verification run has been observed.
+- `CircularProgress` now exists and is used by the Goals page; withdrawal/history UI is pending.
+- Real money utility tests exist but have not been executed (dependencies still installing).
+- Duplicate background mount removed; reduced-motion handling added.
 - Backend unreachable → end-to-end flows cannot be exercised today.
 
 ---
@@ -247,7 +251,7 @@ Environment: `.env` must contain `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHA
 - **Never** award XP/coins with read-modify-write from the client (B-08).
 - Do not trust `THEMES` length as a feature list — most entries lack CSS (B-17).
 - Do not add a third `ThemeBackground`; remove the duplicate instead (B-18).
-- Keep `goal_contributions` append-only for auditability; "delete" should be soft or
-  compensated, never a silent cascade (B-04).
+- Keep `goal_contributions` append-only for auditability. The UI now archives goals
+  (`status = 'cancelled'`) instead of deleting them; never reintroduce a hard-delete path.
 - `.env` is committed; never add service-role keys or secrets to it.
 - The release workflow is currently broken (B-22); fix before tagging a release.

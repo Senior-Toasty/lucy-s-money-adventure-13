@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 interface Particle {
@@ -63,10 +63,11 @@ export function ParticleSystem({
   className = ""
 }: ParticleSystemProps) {
   const [particles, setParticles] = useState<Particle[]>([]);
+  const reducedMotion = useReducedMotion();
   const config = particleConfigs[type];
 
   useEffect(() => {
-    if (!active) {
+    if (!active || reducedMotion) {
       setParticles([]);
       return;
     }
@@ -82,9 +83,9 @@ export function ParticleSystem({
     }));
 
     setParticles(newParticles);
-  }, [active, count, type]);
+  }, [active, count, type, reducedMotion]);
 
-  if (!active) return null;
+  if (!active || reducedMotion) return null;
 
   return (
     <div className={`absolute inset-0 pointer-events-none overflow-hidden ${className}`}>
@@ -149,6 +150,10 @@ export function ParticleSystem({
 
 // Coin rain effect for achievements
 export function CoinRain({ active = false }: { active: boolean }) {
+  const reducedMotion = useReducedMotion();
+
+  if (!active || reducedMotion) return null;
+
   return (
     <AnimatePresence>
       {active && (
@@ -192,12 +197,16 @@ export function CelebrationBurst({
   active: boolean; 
   onComplete?: () => void;
 }) {
+  const reducedMotion = useReducedMotion();
+
   useEffect(() => {
-    if (active && onComplete) {
+    if (!reducedMotion && active && onComplete) {
       const timer = setTimeout(onComplete, 2000);
       return () => clearTimeout(timer);
     }
-  }, [active, onComplete]);
+  }, [active, onComplete, reducedMotion]);
+
+  if (!active || reducedMotion) return null;
 
   return (
     <AnimatePresence>

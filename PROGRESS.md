@@ -4,7 +4,7 @@
 > Legend: `[x]` done & verified · `[~]` in progress · `[ ]` pending · `[!]` blocked
 
 **Baseline commit at audit:** `56db995` ("test"), branch `main`
-**Last updated:** 2026-11-28 (Phase 0 — repository audit)
+**Last updated:** 2026-11-28 (Phase 1 — backend-independent foundations)
 
 ---
 
@@ -26,12 +26,13 @@ into a **savings-first, gamified, highly customizable** companion:
 ## 2. Current development phase
 
 **Phase 0 — Audit: COMPLETE.**
-**Phase 1 — Reliable savings data architecture: NOT STARTED (blocked on backend decision).**
+**Phase 1 — Reliable savings data architecture: IN PROGRESS (client foundations done; DB work blocked).**
 
-The repository audit is finished. No production code has been modified yet.
-The single blocking question is the **dead Supabase backend** (see §7, B-01).
-Two viable paths are documented in HANDOFF.md §11; a decision is required before
-schema/RPC work starts.
+The repository audit is finished. Backend-independent work has started:
+decimal-safe money helpers, clamped circular progress, goal create/edit/archive UX,
+duplicate background removal and reduced-motion support. The single blocking question
+is still the **dead Supabase backend** (see §7, B-01). Two viable paths are documented
+in HANDOFF.md §11; a decision is required before schema/RPC work starts.
 
 ---
 
@@ -134,13 +135,33 @@ schema/RPC work starts.
 
 ---
 
+## 4b. Phase 1 work completed (backend-independent)
+
+- [x] `src/lib/money.ts`: integer-cent parsing, exact Decimal(15,2) bounds, safe summation,
+      clamped progress, locale-aware currency formatting.
+- [x] `src/test/money.test.ts`: real unit tests for parsing, rounding rejection, arithmetic,
+      overfunding and formatting (**written, not yet executed — deps still installing**).
+- [x] `src/components/goals/CircularProgress.tsx`: accessible SVG progress ring with
+      reduced-motion support and clamped value.
+- [x] `src/pages/Goals.tsx`: currency math now goes through money helpers; goal editor supports
+      create **and edit** (name, description, target, deadline, icon, colour).
+- [x] Hard delete replaced with **archive/restore** status changes so contribution rows survive.
+- [x] Duplicate `ThemeBackground` removed from `AppLayout` (global mount in `App.tsx` remains).
+- [x] `prefers-reduced-motion` CSS added; particle, coin-rain and celebration effects skip
+      animation when reduced motion is requested.
+- [x] `supabase/migrations/20261128120000_goal_ledger_v2.sql` prepared: typed contribution/
+      withdrawal ledger, FK change to `RESTRICT`, ledger recomputation, atomic contribution/
+      withdrawal/edit/soft-delete and achievement functions. **Not applied or executed.**
+
+---
+
 ## 5. Implementation roadmap (agreed priority)
 
 | # | Phase | Scope | Status |
 |---|-------|-------|--------|
 | 0 | Audit | full repo + DB + live backend inspection | [x] |
-| 1 | Savings data core | ledger as source of truth, RPCs, cents math, withdrawals, edit/delete, tests | [ ] |
-| 2 | Goals UX | full goal editor (icon/colour/description/category/milestones/settings), animated circular progress | [ ] |
+| 1 | Savings data core | ledger as source of truth, RPCs, cents math, withdrawals, edit/delete, tests | [~] |
+| 2 | Goals UX | full goal editor (icon/colour/description/category/milestones/settings), animated circular progress | [~] |
 | 3 | Contributions UX | history, notes, dates, edit/delete, overfunding, goal detail view | [ ] |
 | 4 | Gamification | atomic XP/coins, levels, streak fixes, achievement engine, milestone rewards | [ ] |
 | 5 | Dashboard | savings-first redesign, totals, deadlines, recent contributions, streak/XP/coins | [ ] |
@@ -158,7 +179,7 @@ schema/RPC work starts.
 | Repository inventory | `find`, `git log`, `git status` | PASS (audit only) |
 | Schema inspection | read 3 migrations + generated types | PASS |
 | Live backend probe | `getent hosts <project>.supabase.co`, REST GET | **FAIL — NXDOMAIN / no backend** |
-| Unit tests | `npm test` | NOT RUN (deps installing) |
+| Unit tests | `npm test` | NOT RUN (deps still installing; new money tests included) |
 | Lint | `npm run lint` | NOT RUN |
 | Typecheck | `npx tsc -p tsconfig.app.json --noEmit` | NOT RUN |
 | Production build | `npm run build` | NOT RUN |
@@ -195,15 +216,16 @@ schema/RPC work starts.
 1. **Resolve B-01** with the owner (new Supabase project **or** approved local-first mode).
 2. Run baseline verification (`npm test`, `npm run lint`, `tsc --noEmit`, `npm run build`)
    and record real results here.
-3. Phase 1: write migration `goal_ledger_v2` (withdrawals, entry types, RPC
-   `contribute_to_goal`, `withdraw_from_goal`, `recompute_goal_balance`, `award_rewards`)
-   plus a money utility module and its unit tests.
+3. Phase 1 remainder: write migration `goal_ledger_v2` (withdrawal entries, ledger-derived
+   balance, `contribute_to_goal`, `withdraw_from_goal`, `recompute_goal_balance`, atomic
+   reward unlocking) and wire `useGoals` mutations to the RPCs.
 
 ---
 
 ## 10. Overall completion estimate
 
 - Audit: **100%**
-- Product brief delivered: **~20%** (existing finance/gamification shell, but savings core,
-  contributions history, customisation depth, challenges and dashboard redesign are missing)
+- Product brief delivered: **~27%** (existing shell plus decimal-safe money helpers,
+  circular progress and goal edit/archive; ledger RPCs, history, customisation depth,
+  challenges and dashboard redesign are still missing)
 - Production-ready: **0%** until the backend is reachable and verification passes.

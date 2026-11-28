@@ -27,6 +27,9 @@ export interface GoalInput {
   color?: string;
 }
 
+/** Canceling a goal archives it; contribution rows are never deleted. */
+type ArchivedStatus = "cancelled";
+
 export function useGoals() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -137,35 +140,49 @@ export function useGoals() {
     },
   });
 
-  const deleteGoal = useMutation({
-    mutationFn: async (id: string) => {
+  const setGoalStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: ArchivedStatus | "active" }) => {
       if (!user) throw new Error("Not authenticated");
 
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("goals")
-        .delete()
+        .update({ status })
         .eq("id", id)
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .select()
+        .single();
 
       if (error) throw error;
+      return data as Goal;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals", user?.id] });
     },
   });
 
+  const archiveGoal = useMutation({
+    mutationFn: (id: string) => setGoalStatus.mutateAsync({ id, status: "cancelled" }),
+  });
+
+  const restoreGoal = useMutation({
+    mutationFn: (id: string) => setGoalStatus.mutateAsync({ id, status: "active" }),
+  });
+
   const activeGoals = goals.filter(g => g.status === "active");
   const completedGoals = goals.filter(g => g.status === "completed");
+  const cancelledGoals = goals.filter(g => g.status === "cancelled");
 
   return {
     goals,
     activeGoals,
     completedGoals,
+    cancelledGoals,
     isLoading,
     error,
     addGoal,
     updateGoal,
     contributeToGoal,
-    deleteGoal,
+    archiveGoal,
+    restoreGoal,
   };
 }
