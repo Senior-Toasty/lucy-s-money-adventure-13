@@ -9,10 +9,6 @@ jobs:
   build-debug:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        flavor: [dev, staging]
-
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -32,14 +28,18 @@ jobs:
       - name: Capacitor Sync
         run: npx cap sync android
 
+      # The Android app currently defines no productFlavors. Build its
+      # actual default debug variant instead of referencing nonexistent
+      # dev/staging flavor tasks.
       - name: Build Debug APK
         run: |
           cd android
-          ./gradlew assembleDevDebug${{ format('{0}Debug', matrix.flavor) }} --stacktrace --no-daemon
+          ./gradlew assembleDebug --stacktrace --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: debug-${{ matrix.flavor }}-apk
-          path: android/app/build/outputs/apk/**/**/*.apk
+          name: lucy-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
           retention-days: 90
